@@ -155,3 +155,44 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+
+
+# ==========================================
+# Project-specific configuration
+# ==========================================
+
+# Angular
+.angular/
+dist/
+out-tsc/
+
+# Node.js
+node_modules/
+coverage/
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database backups
+*.dump
+*.backup
+
+# IDE and editor files
+.vscode/
+.idea/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
