@@ -1,0 +1,56 @@
+name: Feature Request
+description: Suggest a new feature or functionality.
+title: "[Feature]: "
+labels: ["enhancement"]
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Feature Description
+      description: Describe the feature that should be implemented.
+      placeholder: What should be implemented and why?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the project is affected?
+      options:
+        - Frontend
+        - Backend
+        - Database
+        - Full Stack
+        - Infrastructure
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Define when the feature is considered complete.
+      placeholder: |
+        - [ ] First requirement
+        - [ ] Second requirement
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical-details
+    attributes:
+      label: Technical Details
+      description: Optional technical information or implementation ideas.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Additional Information
+      description: Additional context, screenshots or references.
+    validations:
+      required: false
