@@ -1,0 +1,73 @@
+name: Technical Task
+description: Create a technical or organizational task.
+title: "[Task]: "
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Task Description
+      description: Describe the task and its purpose.
+      placeholder: What needs to be done and why?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the project is affected?
+      options:
+        - Frontend
+        - Backend
+        - Database
+        - Full Stack
+        - Infrastructure
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: task-type
+    attributes:
+      label: Task Type
+      description: Select the type of technical task.
+      options:
+        - Setup
+        - Configuration
+        - Testing
+        - Refactoring
+        - Documentation
+        - Research
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks to Complete
+      description: List the steps required to complete this task.
+      placeholder: |
+        - [ ] First task
+        - [ ] Second task
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Related issues or tasks that must be completed first.
+      placeholder: Related issue numbers or dependencies.
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Additional Information
+      description: Additional notes, references or technical details.
+    validations:
+      required: false
