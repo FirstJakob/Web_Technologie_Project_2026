@@ -1,0 +1,19 @@
+<h1>Development overview</h1>
+<p>Temporary links to each module while authentication is in development.</p>
+
+<section>
+  <h2>Role modules</h2>
+  @for (role of roles; track role.path) {
+    <a [routerLink]="role.path">
+      <h3>{{ role.label }}</h3>
+      <p>{{ role.description }}</p>
+    </a>
+  }
+</section>
+
+<section>
+  <h2>Authentication &amp; profile</h2>
+  @for (page of accounts; track page.path) {
+    <a [routerLink]="page.path">{{ page.label }}</a>
+  }
+</section>
