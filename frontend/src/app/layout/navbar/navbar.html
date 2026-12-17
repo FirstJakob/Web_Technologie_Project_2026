@@ -1,0 +1,25 @@
+<header>
+  <nav class="container" aria-label="Main" (keydown.escape)="expanded.set(false); toggle.focus()">
+    <a class="brand" routerLink="/" (click)="expanded.set(false)">
+      <mat-icon>layers</mat-icon>
+      Service Platform
+    </a>
+    <button #toggle type="button" aria-label="Toggle navigation" aria-controls="navigation"
+            [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+      <mat-icon>{{ expanded() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+    <div id="navigation" [class.expanded]="expanded()">
+      @for (link of links(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+           [routerLinkActiveOptions]="{ exact: link.path === '/' }" (click)="expanded.set(false)">
+          {{ link.label }}
+        </a>
+      }
+    </div>
+    <a class="profile" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"
+       (click)="expanded.set(false)">
+      <mat-icon>account_circle</mat-icon>
+      Profile
+    </a>
+  </nav>
+</header>

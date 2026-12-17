@@ -1,19 +1,33 @@
-<h1>Development overview</h1>
-<p>Temporary links to each module while authentication is in development.</p>
+<header>
+  <div>
+    <h1>Development overview</h1>
+    <p>Temporary links to each module while authentication is in development.</p>
+  </div>
+</header>
 
 <section>
   <h2>Role modules</h2>
-  @for (role of roles; track role.path) {
-    <a [routerLink]="role.path">
-      <h3>{{ role.label }}</h3>
-      <p>{{ role.description }}</p>
-    </a>
-  }
+  <div class="roles">
+    @for (role of roles; track role.path) {
+      <a class="card" [routerLink]="role.path">
+        <span class="icon"><mat-icon>{{ role.icon }}</mat-icon></span>
+        <mat-icon class="arrow">arrow_forward</mat-icon>
+        <h3>{{ role.label }}</h3>
+        <p>{{ role.description }}</p>
+      </a>
+    }
+  </div>
 </section>
 
 <section>
   <h2>Authentication &amp; profile</h2>
-  @for (page of accounts; track page.path) {
-    <a [routerLink]="page.path">{{ page.label }}</a>
-  }
+  <div class="accounts card">
+    @for (page of accounts; track page.path) {
+      <a [routerLink]="page.path">
+        <mat-icon>{{ page.icon }}</mat-icon>
+        {{ page.label }}
+        <mat-icon class="arrow">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
 </section>
