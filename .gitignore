@@ -165,6 +165,7 @@ vite.config.ts.timestamp-*
 # Angular
 .angular/
 dist/
+build/
 out-tsc/
 
 # Node.js
