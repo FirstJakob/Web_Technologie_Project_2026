@@ -3,6 +3,13 @@
     <h1>Development overview</h1>
     <p>Temporary links to each module while authentication is in development.</p>
   </div>
+  <span role="status" [class.online]="available()" [class.offline]="available() === false">
+    @switch (available()) {
+      @case (true) { Backend available }
+      @case (false) { Backend unavailable }
+      @default { Checking connection }
+    }
+  </span>
 </header>
 
 <section>

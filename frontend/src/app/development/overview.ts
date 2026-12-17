@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { HealthService } from '../commons/services/health';
 import { accountLinks, roleLinks } from './links';
 
 @Component({
@@ -10,6 +12,7 @@ import { accountLinks, roleLinks } from './links';
   styleUrl: './overview.scss',
 })
 export class Overview {
+  protected readonly available = toSignal(inject(HealthService).check());
   protected readonly roles = roleLinks;
   protected readonly accounts = accountLinks;
 }
