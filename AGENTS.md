@@ -96,4 +96,4 @@
 
 ## 11. Current Project Phase
 
-The repository is currently being prepared for development. Do not initialize frameworks, install dependencies or implement application functionality unless explicitly requested. Update this section when the team starts implementation.
+The Angular frontend and Express backend are initialized. Both run without PostgreSQL. Role, authentication and profile pages are placeholders. Implement functionality only for the agreed issue and follow the permission rules above.

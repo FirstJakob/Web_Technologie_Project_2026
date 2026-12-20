@@ -1,0 +1,28 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: mat.$azure-palette,
+    typography: Roboto,
+    density: 0,
+  ));
+
+  @include mat.theme-overrides((
+    primary: var(--color-primary),
+    on-primary: var(--color-surface),
+    secondary-container: var(--color-secondary),
+    on-secondary-container: var(--color-primary-dark),
+    surface: var(--color-surface),
+    on-surface: var(--color-text),
+    on-surface-variant: var(--color-text-secondary),
+    outline-variant: var(--color-border),
+    error: var(--color-error),
+  ));
+
+  @include mat.button-overrides((
+    filled-container-shape: var(--radius-md),
+    outlined-container-shape: var(--radius-md),
+  ));
+}
