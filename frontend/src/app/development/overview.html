@@ -1,0 +1,40 @@
+<header>
+  <div>
+    <h1>Development overview</h1>
+    <p>Temporary links to each module while authentication is in development.</p>
+  </div>
+  <span role="status" [class.online]="available()" [class.offline]="available() === false">
+    @switch (available()) {
+      @case (true) { Backend available }
+      @case (false) { Backend unavailable }
+      @default { Checking connection }
+    }
+  </span>
+</header>
+
+<section>
+  <h2>Role modules</h2>
+  <div class="roles">
+    @for (role of roles; track role.path) {
+      <a class="card" [routerLink]="role.path">
+        <span class="icon"><mat-icon>{{ role.icon }}</mat-icon></span>
+        <mat-icon class="arrow">arrow_forward</mat-icon>
+        <h3>{{ role.label }}</h3>
+        <p>{{ role.description }}</p>
+      </a>
+    }
+  </div>
+</section>
+
+<section>
+  <h2>Authentication &amp; profile</h2>
+  <div class="accounts card">
+    @for (page of accounts; track page.path) {
+      <a [routerLink]="page.path">
+        <mat-icon>{{ page.icon }}</mat-icon>
+        {{ page.label }}
+        <mat-icon class="arrow">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
+</section>
