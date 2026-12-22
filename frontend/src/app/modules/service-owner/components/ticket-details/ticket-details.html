@@ -4,3 +4,20 @@
   <p>{{ ticket().priority | titlecase }} – {{ ticket().openedAt | date }}</p>
 </header>
 <p>{{ ticket().description }}</p>
+
+<section>
+  <h3>Work Logs</h3>
+  <div class="work-logs">
+    <button type="button" matButton="filled" disabled>
+      <mat-icon>add</mat-icon>
+      New Log
+    </button>
+    <span>No work logs yet.</span>
+  </div>
+</section>
+
+<section>
+  <h3><label for="internal-notes">Internal Notes</label></h3>
+  <textarea id="internal-notes" rows="3" readonly
+            [value]="ticket().internalNotes ?? ''" placeholder="No internal notes."></textarea>
+</section>
