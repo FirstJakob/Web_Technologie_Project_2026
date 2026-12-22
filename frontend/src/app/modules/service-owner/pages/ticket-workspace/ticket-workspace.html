@@ -1,0 +1,5 @@
+<app-ticket-inbox [tickets]="tickets()" [selectedTicket]="selectedTicket()"
+                  (ticketSelected)="selectedTicket.set($event)" />
+@if (selectedTicket(); as ticket) {
+  <app-ticket-details [ticket]="ticket" />
+}

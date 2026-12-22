@@ -1,0 +1,6 @@
+<header aria-live="polite">
+  <h2>#{{ ticket().id }} – {{ ticket().serviceName }}</h2>
+  <span class="status">{{ ticket().status }}</span>
+  <p>{{ ticket().priority | titlecase }} – {{ ticket().openedAt | date }}</p>
+</header>
+<p>{{ ticket().description }}</p>
