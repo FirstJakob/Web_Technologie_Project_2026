@@ -57,6 +57,7 @@ model User {
   assignedTickets Ticket[]      @relation("AssigneeTickets") // Service owner should be able to see assigned tickets
   workLogs        WorkLog[]
   savedReports    SavedReport[]
+  statusLog       StatusLog[]
 }
 
 model Category {
@@ -123,6 +124,8 @@ model StatusLog {
   id          Int          @id @default(autoincrement())
   ticketId    Int
   ticket      Ticket       @relation(fields: [ticketId], references: [id])
+  authorId    Int?
+  author      User?        @relation(fields: [authorId], references: [id])
   status      TicketStatus
   description String?
   timestamp   DateTime     @default(now())
