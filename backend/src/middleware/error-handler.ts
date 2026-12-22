@@ -1,8 +1,17 @@
 import type { ErrorRequestHandler } from 'express';
+import { HttpError } from './http-error.ts';
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) {
     next(error);
+    return;
+  }
+
+  if (error instanceof HttpError) {
+    if (error.status === 401) {
+      response.setHeader('WWW-Authenticate', 'Bearer');
+    }
+    response.status(error.status).json({ message: error.message });
     return;
   }
 
