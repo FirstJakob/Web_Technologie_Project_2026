@@ -23,8 +23,9 @@ enum TicketStatus {
   NEW
   ASSIGNED
   IN_PROGRESS
+  ON_HOLD
   RESOLVED
-  CANCELLED
+  CLOSED
 }
 
 enum Priority {
