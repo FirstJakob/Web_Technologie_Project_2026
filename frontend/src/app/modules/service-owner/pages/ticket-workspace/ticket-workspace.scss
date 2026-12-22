@@ -1,6 +1,7 @@
 :host {
   display: grid;
   grid-template-columns: 35% minmax(0, 1fr);
+  grid-template-rows: fit-content(75dvh);
   overflow-wrap: anywhere;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -8,6 +9,9 @@
 }
 
 app-ticket-inbox {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: var(--space-2);
   border-right: 1px solid var(--color-border);
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
@@ -26,11 +30,12 @@ app-ticket-details {
 @media (max-width: 720px) {
   :host {
     grid-template-columns: 100%;
+    grid-template-rows: auto;
   }
 
   app-ticket-inbox {
     max-height: 36vh;
-    overflow-y: auto;
+    overscroll-behavior-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
