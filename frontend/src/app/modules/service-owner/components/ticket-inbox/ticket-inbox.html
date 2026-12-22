@@ -1,0 +1,14 @@
+<h1>Ticket Inbox</h1>
+@for (ticket of tickets(); track ticket.id) {
+  <button type="button" [attr.aria-pressed]="ticket.id === selectedTicket()?.id"
+          (click)="ticketSelected.emit(ticket)">
+    <span class="summary">
+      #{{ ticket.id }}
+      <span class="status">{{ ticket.status }}</span>
+    </span>
+    <strong>{{ ticket.serviceName }}</strong>
+    <span>{{ ticket.priority | titlecase }} – {{ ticket.openedAt | date }}</span>
+  </button>
+} @empty {
+  <p>No tickets available.</p>
+}
