@@ -13,7 +13,7 @@ navigate to backend and run ``npm install``
 
 If your port 6500 is occupied with another service, change your env and compose file, DO NOT COMMIT THESE CHANGES.
 
-If tables change then run step 3 again.
+If tables change then run step 4 again.
 
 This is what it should look like
 
