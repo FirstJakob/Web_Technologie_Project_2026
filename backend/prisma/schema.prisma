@@ -51,7 +51,7 @@ model User {
   name         String
   email        String @unique
   passwordHash String
-  role         Role
+  role         Role @default(CLIENT)
 
   createdTickets  Ticket[]      @relation("ClientTickets") // Disambiguating multiple relations when we use Tickets twice in same table (only relevant for prisma ORM)
   assignedTickets Ticket[]      @relation("AssigneeTickets") // Service owner should be able to see assigned tickets
