@@ -5,9 +5,10 @@
 Multi-tenant Service Platform developed as part of the Web Technologies
 course at the University of Klagenfurt (AAU).
 
-The shared setup provides a development overview, placeholder pages and
-a REST API health check. Both applications run without PostgreSQL.
-Authentication and role permissions are planned for separate issues.
+The shared setup provides a development overview, role placeholder pages and
+a REST API health check. Login uses JWT authentication and a temporary backend
+JSON user store until PostgreSQL is available. The backend checks role and tenant
+access; the frontend keeps the JWT in memory.
 
 ## Technology Stack
 
@@ -61,22 +62,38 @@ each application on first setup and after its lockfile changes.
 ```cmd
 cd backend
 npm ci
+```
+
+Authentication requires local configuration. Run
+`copy .env.example .env` once from `backend` if you have no existing
+`.env`. Edit the local file and restart the API. Keep `.env` out of Git.
+
+Before starting the backend, set `JWT_SECRET` to a randomly generated secret
+of at least 32 bytes and `AUTH_SEED_PASSWORD` to a local development password
+of at least 12 characters. Then run:
+
+```cmd
+npm run auth:seed
 npm run dev
 ```
 
-The development server watches the TypeScript source for changes.
-Open [GET /api/health](http://localhost:3000/api/health) to check the API.
-It returns HTTP 200 and `{"status":"ok"}`. Unknown routes return HTTP 404
-with `{"message":"Route not found"}`.
+Run the seed command only once to create the ignored `backend/.local/auth.json`.
+It refuses to overwrite an existing file. The development server watches the
+TypeScript source for changes. Open [GET /api/health](http://localhost:3000/api/health)
+to check the API. It returns HTTP 200 and `{"status":"ok"}`. Unknown routes return
+HTTP 404 with `{"message":"Route not found"}`.
 
-The defaults work without a configuration file. To override them, run
-`copy .env.example .env` once from `backend` if you have no existing
-`.env`. Edit the local file and restart the API. Keep `.env` out of Git.
+See [Authentication setup and API](docs/authentication.md) for secret generation,
+development account emails, protected endpoints and PostgreSQL migration notes.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `3000` | HTTP port from 1 to 65535 |
 | `NODE_ENV` | `development` | Express environment |
+| `JWT_SECRET` | Required | Secret used only by the backend to sign and verify JWTs |
+| `JWT_TTL_SECONDS` | `900` | Token lifetime in seconds (1–86400) |
+| `AUTH_DATA_FILE` | `.local/auth.json` | JSON file path, relative to `backend` or absolute |
+| `AUTH_SEED_PASSWORD` | Required for seeding | Local password for development users; remove after seeding |
 
 ### Frontend
 
@@ -121,7 +138,7 @@ npm start
 | Route | Page |
 |---|---|
 | `/` | Temporary overview with links and API status |
-| `/login` | Login |
+| `/login` | Shared login form; redirects authenticated users to their role |
 | `/register` | Registration |
 | `/forgot-password` | Password reset request |
 | `/reset-password` | New password |

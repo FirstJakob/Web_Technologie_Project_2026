@@ -51,10 +51,13 @@ a, button {
 }
 
 button {
-  display: none;
   background: transparent;
   border: 0;
   cursor: pointer;
+}
+
+.menu-toggle {
+  display: none;
 }
 
 @media (max-width: 960px) {
@@ -68,7 +71,7 @@ button {
     font-size: 1.0625rem;
   }
 
-  button {
+  .menu-toggle {
     display: inline-flex;
     order: 2;
   }
