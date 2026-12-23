@@ -4,7 +4,7 @@
       <mat-icon>layers</mat-icon>
       Service Platform
     </a>
-    <button #toggle type="button" aria-label="Toggle navigation" aria-controls="navigation"
+    <button #toggle class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="navigation"
             [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
       <mat-icon>{{ expanded() ? 'close' : 'menu' }}</mat-icon>
     </button>
@@ -16,10 +16,13 @@
         </a>
       }
     </div>
-    <a class="profile" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"
-       (click)="expanded.set(false)">
-      <mat-icon>account_circle</mat-icon>
-      Profile
-    </a>
+    @if (user(); as currentUser) {
+      <a class="profile" routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page"
+         (click)="expanded.set(false)">
+        <mat-icon>account_circle</mat-icon>
+        {{ currentUser.name }}
+      </a>
+      <button type="button" (click)="expanded.set(false); logout.emit()">Logout</button>
+    }
   </nav>
 </header>

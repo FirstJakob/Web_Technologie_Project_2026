@@ -1,4 +1,4 @@
-<app-navbar [links]="links" />
+<app-navbar [links]="links()" [user]="auth.user()" (logout)="auth.logout()" />
 <main class="container">
   <router-outlet />
 </main>
