@@ -1,4 +1,3 @@
-import { TicketStatus } from './ticket-status';
 import type { UserRole } from '../user/user.ts'
 
 export const ticketStatuses = [
