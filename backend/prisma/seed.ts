@@ -1,6 +1,12 @@
 import "dotenv/config";
 import { prisma } from "../src/config/database";
+import { hashPassword } from "../src/domains/user/password";
 import {Priority, Role, TicketStatus} from "../src/generated/prisma_client/enums";
+
+const password = process.env.AUTH_SEED_PASSWORD;
+if (!password || password.length < 12) {
+    throw new Error('Set AUTH_SEED_PASSWORD to a local development password of at least 12 characters.');
+}
 
 async function main() {
     const tenant = await prisma.tenant.create({
@@ -9,13 +15,40 @@ async function main() {
         },
     });
 
-    const user = await prisma.user.create({
+    const secondTenant = await prisma.tenant.create({
+        data: {
+            name: 'Test Company Two',
+        },
+    });
+
+    //three hard-coded development users; all log in with the password from AUTH_SEED_PASSWORD
+    const serviceOwner = await prisma.user.create({
         data: {
             tenantId: tenant.id,
             name: 'ZID Arbeiter',
             email: 'zidArbeiter1@aau.at',
-            passwordHash: '123HashedSalted123',
+            passwordHash: await hashPassword(password),
             role: Role.SERVICE_OWNER,
+        },
+    });
+
+    const client = await prisma.user.create({
+        data: {
+            tenantId: tenant.id,
+            name: 'Max Mustermann',
+            email: 'max.mustermann@aau.at',
+            passwordHash: await hashPassword(password),
+            role: Role.CLIENT,
+        },
+    });
+
+    const manager = await prisma.user.create({
+        data: {
+            tenantId: tenant.id,
+            name: 'Erika Musterfrau',
+            email: 'erika.musterfrau@aau.at',
+            passwordHash: await hashPassword(password),
+            role: Role.MANAGER,
         },
     });
 
@@ -43,9 +76,9 @@ async function main() {
 
     const ticket = await prisma.ticket.create({
         data: {
-            clientId: user.id,
+            clientId: client.id,
             serviceId: service.id,
-            assigneeId: user.id,
+            assigneeId: serviceOwner.id,
             title: 'Email setup needed',
             description: 'Need help with email setup.',
             openedAt: new Date('2026-12-20T00:00:00Z'),
@@ -79,7 +112,7 @@ async function main() {
     await prisma.workLog.create({
         data: {
             ticketId: ticket.id,
-            authorId: user.id,
+            authorId: serviceOwner.id,
             internalNotes: 'Email setup needed.',
             timeSpentMin: 90,
             materialsUsed: 'My time',
@@ -89,7 +122,7 @@ async function main() {
     // 9. SavedReport (Depends on User)
     await prisma.savedReport.create({
         data: {
-            authorId: user.id,
+            authorId: serviceOwner.id,
             name: 'Monthly Resolution Times',
             metric: 'AVG_RESOLUTION_TIME',
             timeRange: { start: '2026-12-01', end: '2026-12-31' },
