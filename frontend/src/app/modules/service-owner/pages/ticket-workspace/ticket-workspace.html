@@ -1,5 +1,5 @@
 <div class="inbox">
-  <app-inbox-controls [(search)]="search" [resultCount]="visibleTickets().length" />
+  <app-inbox-controls [(filters)]="filters" [tickets]="tickets()" [resultCount]="visibleTickets().length" />
   <app-ticket-inbox [tickets]="visibleTickets()" [selectedTicket]="selectedTicket()"
                     (ticketSelected)="selectedTicket.set($event)" />
 </div>
@@ -8,6 +8,6 @@
 } @else {
   <div class="empty">
     <h2>{{ tickets().length ? 'No matching tickets' : 'No tickets available' }}</h2>
-    <p>{{ tickets().length ? 'Try another ID or title.' : 'Ticket details will appear here.' }}</p>
+    <p>{{ tickets().length ? 'Try another search or reset your filters.' : 'Ticket details will appear here.' }}</p>
   </div>
 }

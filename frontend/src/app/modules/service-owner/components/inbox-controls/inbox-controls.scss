@@ -4,7 +4,7 @@
   gap: var(--space-3);
 }
 
-.heading, .search, button {
+.heading, .search, .toolbar, button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -61,8 +61,47 @@ button {
   font: inherit;
   cursor: pointer;
 
-  &:hover {
-    background: var(--color-secondary);
+  &:hover, &[aria-expanded='true'] {
+    background: var(--color-surface);
+  }
+}
+
+.toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.toolbar, #ticket-filters {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-primary-dark);
+}
+
+select {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+#ticket-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: var(--space-2);
+
+  select {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-1);
+    font-weight: 400;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 }
 

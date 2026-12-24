@@ -5,6 +5,7 @@ import { TicketDetails } from '../../components/ticket-details/ticket-details';
 import { TicketInbox } from '../../components/ticket-inbox/ticket-inbox';
 import { Ticket } from '../../models/ticket.model';
 import { ServiceOwnerService } from '../../service-owner.service';
+import { defaultFilters, filterTickets } from '../../ticket-filters';
 
 @Component({
   selector: 'app-ticket-workspace',
@@ -16,13 +17,8 @@ export class TicketWorkspace {
   protected readonly tickets = toSignal(inject(ServiceOwnerService).getTickets(), {
     initialValue: [],
   });
-  protected readonly search = signal('');
-  protected readonly visibleTickets = computed(() => {
-    const query = this.search().trim().toLowerCase();
-    return this.tickets().filter(ticket =>
-      `#${ticket.id}`.includes(query) || ticket.title.toLowerCase().includes(query)
-    );
-  });
+  protected readonly filters = signal(defaultFilters);
+  protected readonly visibleTickets = computed(() => filterTickets(this.tickets(), this.filters()));
 
   protected readonly selectedTicket = linkedSignal<readonly Ticket[], Ticket | undefined>({
     source: this.visibleTickets,
