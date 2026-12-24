@@ -1,0 +1,23 @@
+/*
+  Warnings:
+
+  - The values [CANCELLED] on the enum `TicketStatus` will be removed. If these variants are still used in the database, this will fail.
+
+*/
+-- AlterEnum
+BEGIN;
+CREATE TYPE "TicketStatus_new" AS ENUM ('NEW', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD', 'RESOLVED', 'CLOSED');
+ALTER TABLE "public"."Ticket" ALTER COLUMN "status" DROP DEFAULT;
+ALTER TABLE "Ticket" ALTER COLUMN "status" TYPE "TicketStatus_new" USING ("status"::text::"TicketStatus_new");
+ALTER TABLE "StatusLog" ALTER COLUMN "status" TYPE "TicketStatus_new" USING ("status"::text::"TicketStatus_new");
+ALTER TYPE "TicketStatus" RENAME TO "TicketStatus_old";
+ALTER TYPE "TicketStatus_new" RENAME TO "TicketStatus";
+DROP TYPE "public"."TicketStatus_old";
+ALTER TABLE "Ticket" ALTER COLUMN "status" SET DEFAULT 'NEW';
+COMMIT;
+
+-- AlterTable
+ALTER TABLE "StatusLog" ADD COLUMN     "authorId" INTEGER;
+
+-- AddForeignKey
+ALTER TABLE "StatusLog" ADD CONSTRAINT "StatusLog_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;

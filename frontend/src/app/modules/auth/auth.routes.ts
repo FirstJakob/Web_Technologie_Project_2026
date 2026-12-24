@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { Placeholder } from '../../commons/components/placeholder/placeholder';
+import { guestGuard } from '../../commons/guards/auth';
 
 export const authRoutes: Routes = [
   {
     path: 'login',
     title: 'Login',
-    component: Placeholder,
-    data: { description: 'Sign in to access your workspace.' },
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login').then((module) => module.Login),
   },
   {
     path: 'register',
