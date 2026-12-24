@@ -5,6 +5,8 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) transparent;
 }
 
 button {

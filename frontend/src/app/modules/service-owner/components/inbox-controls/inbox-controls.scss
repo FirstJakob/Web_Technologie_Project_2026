@@ -1,5 +1,7 @@
 :host {
   display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-4) var(--space-4) 0;
   gap: var(--space-3);
 }
@@ -69,6 +71,7 @@ button {
 .toolbar {
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
 .toolbar, #ticket-filters {
@@ -78,6 +81,7 @@ button {
 }
 
 select {
+  min-width: 0;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -89,12 +93,21 @@ select {
 
 #ticket-filters:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: 1.2fr 1fr;
   gap: var(--space-2);
+
+  @container (width < 290px) {
+    grid-template-columns: 1fr;
+  }
+
+  label {
+    min-width: 0;
+  }
 
   select {
     display: block;
     width: 100%;
+    padding-inline: var(--space-1);
     margin-top: var(--space-1);
     font-weight: 400;
   }

@@ -23,6 +23,18 @@ app-ticket-inbox {
   scroll-padding-block: var(--space-2);
 }
 
+// Bei geringer Höhe können die geöffneten Filter mit der Liste scrollen.
+@media (width > 720px) and (height < 880px) {
+  .inbox:has([aria-expanded='true']) {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+
+    app-ticket-inbox {
+      overflow: visible;
+    }
+  }
+}
+
 app-ticket-details, .empty {
   margin: var(--space-5);
 }
