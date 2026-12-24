@@ -1,7 +1,14 @@
 <header aria-live="polite">
-  <h2>#{{ ticket().id }} – {{ ticket().serviceName }}</h2>
-  <span class="status">{{ ticket().status }}</span>
-  <p>{{ ticket().priority | titlecase }} – {{ ticket().openedAt | date }}</p>
+  <div class="summary">
+    <span>#{{ ticket().id }} · {{ ticket().serviceName }}</span>
+    <span class="status">{{ ticket().status.replaceAll('_', ' ') | titlecase }}</span>
+  </div>
+  <h2>{{ ticket().title }}</h2>
+  <div class="metadata">
+    <span class="priority" [attr.data-priority]="ticket().priority">{{ ticket().priority | titlecase }}</span>
+    <span>{{ ticket().area }}</span>
+    <time [attr.datetime]="ticket().openedAt">{{ ticket().openedAt | date }}</time>
+  </div>
 </header>
 <p>{{ ticket().description }}</p>
 
