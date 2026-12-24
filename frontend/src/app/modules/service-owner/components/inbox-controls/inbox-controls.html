@@ -1,0 +1,15 @@
+<div class="heading">
+  <h1>Ticket Inbox</h1>
+  <span role="status">{{ resultCount() }} {{ resultCount() === 1 ? 'ticket' : 'tickets' }}</span>
+</div>
+
+<div class="search">
+  <mat-icon>search</mat-icon>
+  <input #query type="search" aria-label="Search by ticket ID or title" placeholder="Search ID or title"
+         [value]="search()" (input)="search.set(query.value)" />
+  @if (search()) {
+    <button type="button" aria-label="Clear search" (click)="search.set(''); query.focus()">
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</div>

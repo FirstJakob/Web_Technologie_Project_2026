@@ -1,4 +1,3 @@
-<h1>Ticket Inbox</h1>
 @for (ticket of tickets(); track ticket.id) {
   <button type="button" [attr.aria-pressed]="ticket.id === selectedTicket()?.id"
           (click)="ticketSelected.emit(ticket)">
@@ -14,5 +13,5 @@
     </span>
   </button>
 } @empty {
-  <p>No tickets available.</p>
+  <p>No tickets to display.</p>
 }

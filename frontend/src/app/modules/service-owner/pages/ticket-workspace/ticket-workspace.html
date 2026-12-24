@@ -1,5 +1,13 @@
-<app-ticket-inbox [tickets]="tickets()" [selectedTicket]="selectedTicket()"
-                  (ticketSelected)="selectedTicket.set($event)" />
+<div class="inbox">
+  <app-inbox-controls [(search)]="search" [resultCount]="visibleTickets().length" />
+  <app-ticket-inbox [tickets]="visibleTickets()" [selectedTicket]="selectedTicket()"
+                    (ticketSelected)="selectedTicket.set($event)" />
+</div>
 @if (selectedTicket(); as ticket) {
   <app-ticket-details [ticket]="ticket" />
+} @else {
+  <div class="empty">
+    <h2>{{ tickets().length ? 'No matching tickets' : 'No tickets available' }}</h2>
+    <p>{{ tickets().length ? 'Try another ID or title.' : 'Ticket details will appear here.' }}</p>
+  </div>
 }
