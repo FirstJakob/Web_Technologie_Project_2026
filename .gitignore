@@ -198,3 +198,9 @@ Desktop.ini
 # Temporary files
 *.tmp
 *.swp
+
+# Garbage AI skills from Prisma
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
