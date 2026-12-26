@@ -1,5 +1,5 @@
-import type { StoredUser, Tenant } from './user.ts';
-import { jsonUserRepository } from './json-user-repository.ts';
+import type { StoredUser, Tenant } from "./user.ts";
+import { prismaUserRepository } from "./prisma-user-repository.ts";
 
 export interface UserRepository {
   findByEmail(email: string): Promise<StoredUser | undefined>;
@@ -7,5 +7,4 @@ export interface UserRepository {
   findTenantById(id: number): Promise<Tenant | undefined>;
 }
 
-//replace this with postgres queries when the schema is ready
-export const userRepository: UserRepository = jsonUserRepository;
+export const userRepository: UserRepository = prismaUserRepository;

@@ -1,0 +1,14 @@
+<div class="state" role="alert">
+    <mat-icon class="icon" aria-hidden="true">{{ icon() }}</mat-icon>
+    <p>{{ message() }}</p>
+
+    @if (retryLabel()) {
+        <button
+                type="button"
+                matButton="outlined"
+                (click)="retry.emit()"
+        >
+            {{ retryLabel() }}
+        </button>
+    }
+</div>
