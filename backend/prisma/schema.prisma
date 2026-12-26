@@ -1,0 +1,159 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma_client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLIENT
+  MANAGER
+  SERVICE_OWNER
+  ACCOUNTANT
+}
+
+enum TicketStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  ON_HOLD
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// Note: lines where we reference a table as the type only exist at prisma orm level
+
+model Tenant {
+  id         Int        @id @default(autoincrement())
+  name       String
+  users      User[]
+  categories Category[]
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  tenantId     Int
+  tenant       Tenant @relation(fields: [tenantId], references: [id])
+  name         String
+  email        String @unique
+  passwordHash String
+  role         Role @default(CLIENT)
+
+  createdTickets  Ticket[]      @relation("ClientTickets") // Disambiguating multiple relations when we use Tickets twice in same table (only relevant for prisma ORM)
+  assignedTickets Ticket[]      @relation("AssigneeTickets") // Service owner should be able to see assigned tickets
+  workLogs        WorkLog[]
+  savedReports    SavedReport[]
+  statusLog       StatusLog[]
+}
+
+model Category {
+  id       Int       @id @unique
+  tenantId Int
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  name     String
+  services Service[]
+
+  @@unique([tenantId, name])
+}
+
+model Service {
+  id               Int      @id @default(autoincrement())
+  categoryId       Int
+  category         Category @relation(fields: [categoryId], references: [id])
+  name             String
+  description      String
+  price            Decimal  @db.Decimal(10, 2)
+  availability     Boolean  @default(true)
+  visibility       Boolean  @default(true)
+  latitude         Float?
+  longitude        Float?
+  coverageRadiusKm Float?
+  tickets          Ticket[]
+}
+
+model Ticket {
+  id         Int     @id @default(autoincrement())
+  clientId   Int
+  client     User    @relation("ClientTickets", fields: [clientId], references: [id])
+  serviceId  Int
+  service    Service @relation(fields: [serviceId], references: [id])
+  assigneeId Int?
+  assignee   User?   @relation("AssigneeTickets", fields: [assigneeId], references: [id])
+
+  title       String
+  description String
+  openedAt    DateTime?
+  closedAt    DateTime?
+  status      TicketStatus @default(NEW)
+  priority    Priority     @default(LOW)
+
+  cancelReason      String?
+  reopenReason      String?
+  resolutionSummary String?
+
+  review     Review?
+  statusLogs StatusLog[]
+  workLogs   WorkLog[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int      @unique
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  rating    Float
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+// Immutable audit log for Ticket State Machine transitions
+model StatusLog {
+  id          Int          @id @default(autoincrement())
+  ticketId    Int
+  ticket      Ticket       @relation(fields: [ticketId], references: [id])
+  authorId    Int?
+  author      User?        @relation(fields: [authorId], references: [id])
+  status      TicketStatus
+  description String?
+  timestamp   DateTime     @default(now())
+}
+
+// Editable/deletable work logs for Service Owners
+model WorkLog {
+  id            Int      @id @default(autoincrement())
+  ticketId      Int
+  ticket        Ticket   @relation(fields: [ticketId], references: [id])
+  authorId      Int
+  author        User     @relation(fields: [authorId], references: [id])
+  internalNotes String?
+  timeSpentMin  Int?
+  materialsUsed String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SavedReport {
+  id        Int      @id @default(autoincrement())
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  name      String
+  metric    String
+  timeRange Json
+  filters   Json?
+  isShared  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
