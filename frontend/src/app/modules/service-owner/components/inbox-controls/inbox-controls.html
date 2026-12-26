@@ -1,0 +1,48 @@
+<div class="heading">
+  <h1>Ticket Inbox</h1>
+  <span role="status">{{ resultCount() }} {{ resultCount() === 1 ? 'ticket' : 'tickets' }}</span>
+</div>
+
+<div class="search">
+  <mat-icon>search</mat-icon>
+  <input #query type="search" aria-label="Search by ticket ID or title" placeholder="Search ID or title"
+         [value]="filters().search" (input)="update('search', query.value)" />
+  @if (filters().search) {
+    <button type="button" aria-label="Clear search" (click)="update('search', ''); query.focus()">
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</div>
+
+<div class="toolbar">
+  <button type="button" [attr.aria-expanded]="expanded()" aria-controls="ticket-filters"
+          (click)="expanded.set(!expanded())">
+    <mat-icon>tune</mat-icon>
+    Filters @if (activeCount()) { ({{ activeCount() }}) }
+  </button>
+  <select aria-label="Sort tickets" [ngModel]="filters().sort" (ngModelChange)="update('sort', $event)">
+    <option value="newest">Newest</option>
+    <option value="oldest">Oldest</option>
+    <option value="priority">Priority</option>
+  </select>
+</div>
+
+<div id="ticket-filters" [hidden]="!expanded()">
+  @for (field of fields(); track field.key) {
+    <label>
+      {{ field.label }}
+      <select [ngModel]="filters()[field.key]" (ngModelChange)="update(field.key, $event)">
+        <option value="">All</option>
+        @for (value of field.options; track value) {
+          <option [value]="value">
+            {{ field.key === 'status' || field.key === 'priority' ? (value.replaceAll('_', ' ') | titlecase) : value }}
+          </option>
+        }
+      </select>
+    </label>
+  }
+  <button type="button" (click)="reset()">
+    <mat-icon>restart_alt</mat-icon>
+    Reset Filters
+  </button>
+</div>
