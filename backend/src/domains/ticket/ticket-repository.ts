@@ -1,5 +1,5 @@
 import type { TicketStatus } from './ticket-status.ts';
-import { sampleTicketRepository } from './sample-ticket-repository.ts';
+import { prismaTicketRepository } from './prisma-ticket-repository.ts';
 
 export interface TicketRecord {
     id: number;
@@ -31,4 +31,4 @@ export interface TicketRepository {
     Promise<TicketRecord>;
 }
 
-export const ticketRepository: TicketRepository = sampleTicketRepository;
+export const ticketRepository: TicketRepository = prismaTicketRepository;
