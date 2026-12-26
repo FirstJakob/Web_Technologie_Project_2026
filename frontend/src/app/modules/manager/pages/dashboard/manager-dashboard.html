@@ -1,0 +1,25 @@
+<div class="dashboard">
+    <h1 class="dashboard_title">Manager dashboard</h1>
+
+    <section class="dashboard_content" aria-live="polite">
+        @let state = request.state();
+        @switch (state.status) {
+            @case ("loading") {
+                <app-loading-state label="Loading dashboard data..." />
+            }
+            @case ("error") {
+                <app-error-state [message]="state.message" />
+            }
+            @case ("empty") {
+                <app-empty-state message="No dashboard data available." />
+            }
+            @case ("data") {
+                <pre class="dashboard_data">{{ state.data | json }}</pre>
+            }
+        }
+    </section>
+
+    <button class="dashboard_reload" type="button" (click)="request.retry()">
+        Reload
+    </button>
+</div>
