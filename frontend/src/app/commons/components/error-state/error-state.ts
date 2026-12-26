@@ -9,6 +9,7 @@ import { MatIcon } from "@angular/material/icon";
   templateUrl: "./error-state.html",
 })
 export class ErrorState {
+  // Default error icon. Use "error" instead of "error_outline" if we want filled in circle
   readonly icon = input("error_outline");
   readonly message = input.required<string>();
   // retryLabel and retry are optional, but if retryLabel is provided, retry must also be provided
