@@ -1,1 +1,10 @@
-<h1>Personal Dashboard</h1>
+<h1 class="cdk-visually-hidden">Personal Dashboard</h1>
+<div class="statistics">
+  @for (card of cards(); track card.label) {
+    <a class="card" routerLink="../inbox" [queryParams]="{ status: card.status }">
+      <span>{{ card.label }}</span>
+      <strong>{{ card.count }}</strong>
+      <mat-icon>{{ card.icon }}</mat-icon>
+    </a>
+  }
+</div>

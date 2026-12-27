@@ -1,0 +1,62 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.statistics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover, &:focus-visible {
+      border-color: var(--color-primary);
+      background: var(--color-secondary);
+    }
+  }
+
+  strong {
+    grid-area: 2 / 1;
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  mat-icon {
+    color: var(--color-primary);
+  }
+}
+
+@media (max-width: 960px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .statistics a {
+    padding: var(--space-3);
+    font-size: 0.875rem;
+  }
+}

@@ -1,5 +1,6 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { InboxControls } from '../../components/inbox-controls/inbox-controls';
 import { TicketDetails } from '../../components/ticket-details/ticket-details';
 import { TicketInbox } from '../../components/ticket-inbox/ticket-inbox';
@@ -17,7 +18,12 @@ export class TicketWorkspace {
   protected readonly tickets = toSignal(inject(ServiceOwnerService).getTickets(), {
     initialValue: [],
   });
-  protected readonly filters = signal(defaultFilters);
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  protected readonly filters = linkedSignal(() => ({
+    ...defaultFilters,
+    status: this.query().get('status') ?? '',
+  }));
+
   protected readonly visibleTickets = computed(() => filterTickets(this.tickets(), this.filters()));
 
   protected readonly selectedTicket = linkedSignal<readonly Ticket[], Ticket | undefined>({
