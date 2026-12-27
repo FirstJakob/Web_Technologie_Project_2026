@@ -8,3 +8,25 @@
     </a>
   }
 </div>
+
+<section class="card">
+  <h2>Workload Overview</h2>
+  @if (workload().total) {
+    <p>{{ workload().total }} active {{ workload().total === 1 ? 'ticket' : 'tickets' }} by priority</p>
+  } @else {
+    <p>No active tickets assigned to you.</p>
+  }
+  <dl>
+    @for (row of workload().rows; track row.priority) {
+      <div>
+        <dt>{{ row.priority | titlecase }}</dt>
+        <dd>
+          {{ row.count }}
+          <span class="track" [attr.data-priority]="row.priority" aria-hidden="true">
+            <span [style.width.%]="100 * row.count / workload().maximum"></span>
+          </span>
+        </dd>
+      </div>
+    }
+  </dl>
+</section>

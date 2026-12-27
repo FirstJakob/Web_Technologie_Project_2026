@@ -1,3 +1,5 @@
+@use '../../components/ticket-badges';
+
 :host {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -36,6 +38,38 @@
   mat-icon {
     color: var(--color-primary);
   }
+}
+
+section.card, h2, dl, dd {
+  margin: 0;
+}
+
+dl {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  font-weight: 500;
+}
+
+dt {
+  float: left;
+}
+
+dd {
+  text-align: right;
+  font-weight: 600;
+}
+
+.track, .track span {
+  display: block;
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: currentColor;
+}
+
+.track {
+  margin-top: var(--space-2);
+  background: var(--color-secondary);
 }
 
 @media (max-width: 960px) {

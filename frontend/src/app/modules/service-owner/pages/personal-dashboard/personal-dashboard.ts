@@ -1,7 +1,9 @@
+import { TitleCasePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { priorities } from '../../models/ticket.model';
 import { ServiceOwnerService } from '../../service-owner.service';
 
 const statistics = [
@@ -13,7 +15,7 @@ const statistics = [
 
 @Component({
   selector: 'app-personal-dashboard',
-  imports: [MatIcon, RouterLink],
+  imports: [MatIcon, RouterLink, TitleCasePipe],
   templateUrl: './personal-dashboard.html',
   styleUrl: './personal-dashboard.scss',
 })
@@ -26,5 +28,17 @@ export class PersonalDashboard {
       ...card,
       count: card.status ? tickets.filter(ticket => ticket.status === card.status).length : tickets.length,
     }));
+  });
+
+  protected readonly workload = computed(() => {
+    const active = this.tickets().filter(ticket =>
+      ['ASSIGNED', 'IN_PROGRESS', 'ON_HOLD'].includes(ticket.status)
+    );
+    const rows = priorities.map(priority => ({
+      priority,
+      count: active.filter(ticket => ticket.priority === priority).length,
+    }));
+    const maximum = Math.max(1, ...rows.map(row => row.count));
+    return { rows, maximum, total: active.length };
   });
 }
