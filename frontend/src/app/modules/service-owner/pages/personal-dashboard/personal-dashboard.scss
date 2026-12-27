@@ -1,4 +1,7 @@
+@use '@angular/cdk';
 @use '../../components/ticket-badges';
+
+@include cdk.a11y-visually-hidden();
 
 :host {
   display: grid;
