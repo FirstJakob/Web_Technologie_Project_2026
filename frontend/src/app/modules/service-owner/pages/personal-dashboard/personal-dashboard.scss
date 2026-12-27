@@ -72,6 +72,54 @@ dd {
   background: var(--color-secondary);
 }
 
+header, .badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+header {
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  text-decoration: none;
+  font-size: 0.875rem;
+
+  & + .ticket {
+    border-top: 1px solid var(--color-border);
+  }
+
+  strong {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &:hover strong, &:focus-visible strong {
+    text-decoration: underline;
+  }
+}
+
+.ticket-id {
+  font-weight: 600;
+}
+
+time {
+  color: var(--color-text-secondary);
+}
+
+.badges {
+  grid-column: 2 / -1;
+}
+
 @media (max-width: 960px) {
   :host {
     grid-template-columns: minmax(0, 1fr);
@@ -92,5 +140,17 @@ dd {
   .statistics a {
     padding: var(--space-3);
     font-size: 0.875rem;
+  }
+
+  .ticket {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ticket strong, .badges {
+    grid-column: 1 / -1;
+  }
+
+  time {
+    grid-area: 1 / 2;
   }
 }

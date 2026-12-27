@@ -1,6 +1,7 @@
-import { TitleCasePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { priorities } from '../../models/ticket.model';
@@ -15,7 +16,7 @@ const statistics = [
 
 @Component({
   selector: 'app-personal-dashboard',
-  imports: [MatIcon, RouterLink, TitleCasePipe],
+  imports: [DatePipe, MatButtonModule, MatIcon, RouterLink, TitleCasePipe],
   templateUrl: './personal-dashboard.html',
   styleUrl: './personal-dashboard.scss',
 })
@@ -41,4 +42,14 @@ export class PersonalDashboard {
     const maximum = Math.max(1, ...rows.map(row => row.count));
     return { rows, maximum, total: active.length };
   });
+
+  protected readonly recentTickets = computed(() =>
+    this.tickets()
+      .map(ticket => ({
+        ticket,
+        lastActivity: Math.max(Date.parse(ticket.assignedAt), Date.parse(ticket.updatedAt ?? ticket.assignedAt)),
+      }))
+      .sort((a, b) => b.lastActivity - a.lastActivity)
+      .slice(0, 5)
+  );
 }
