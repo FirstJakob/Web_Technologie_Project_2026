@@ -1,6 +1,7 @@
 <div class="inbox">
   <app-inbox-controls [(filters)]="filters" [tickets]="tickets()" [resultCount]="visibleTickets().length" />
   <app-ticket-inbox [tickets]="visibleTickets()" [selectedTicket]="selectedTicket()"
+                    [requestedId]="requestedId()"
                     (ticketSelected)="selectedTicket.set($event)" />
 </div>
 @if (selectedTicket(); as ticket) {
