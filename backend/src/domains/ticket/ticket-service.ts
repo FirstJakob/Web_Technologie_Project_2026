@@ -115,6 +115,9 @@ export async function transitionTicket(user: AuthUser, ticketId: number, body: u
     if(!ticket) {
         throw new HttpError(404, 'Ticket not found');
     }
+    if(!mayView(user, ticket)) {
+        throw new HttpError(403, 'Denied access.');
+    }
 
     const transition = findTransition(ticket.status, input.toStatus);
     if(!transition) {
