@@ -3,8 +3,9 @@ import { userRepository } from '../user/user-repository.ts';
 import type { AuthUser } from '../user/user.ts';
 import { ticketRepository } from './ticket-repository.ts';
 import type { TicketChanged } from './ticket-repository.ts';
-import { findTransition, isTicketStatus } from './ticket-status.ts';
-import type { TicketStatus } from './ticket-status.ts';
+import { findTransition, isTicketStatus, transitions } from './ticket-status.ts';
+import type { RequiredInput, TicketStatus } from './ticket-status.ts';
+import type { TicketRecord } from './ticket-repository.ts';
 
 interface TransitionInput {
     toStatus: TicketStatus;
@@ -52,6 +53,47 @@ function readTransitionInput(body: unknown): TransitionInput {
     return input;
 }
 
+export interface AllowedAction {
+    action: string;
+    toStatus: TicketStatus;
+    requires: RequiredInput | null;
+}
+
+function mayActOn(user: AuthUser, ticket: TicketRecord) {
+    if (user.role === 'CLIENT') {
+        return ticket.clientId === user.id;
+    }
+    if (user.role === 'SERVICE_OWNER') {
+        return ticket.assigneeId === user.id;
+    }
+    return true;
+}
+
+function allowedActionsFor(user: AuthUser, ticket: TicketRecord): AllowedAction[] {
+    if (!mayActOn(user, ticket)) {
+        return [];
+    }
+    return transitions
+    .filter((transition) => transition.from === ticket.status && transition.roles.includes(user.role))
+    .map((transition) => ({
+        action: transition.action,
+        toStatus: transition.to,
+        requires: transition.requires ?? null,
+    }));
+}
+
+function toResponse(user: AuthUser, ticket: TicketRecord) {
+    return {...ticket, allowedActions: allowedActionsFor(user,ticket)};
+}
+
+export async function getTicket(user: AuthUser, ticketId: number) {
+    const ticket = await ticketRepository.findById(user.tenantId, ticketId);
+    if(!ticket) {
+        throw new HttpError(404, 'Ticket not found');
+    }
+    return toResponse(user, ticket);
+}
+
 export async function transitionTicket(user: AuthUser, ticketId: number, body: unknown) {
     const input = readTransitionInput(body);
 
@@ -69,14 +111,9 @@ export async function transitionTicket(user: AuthUser, ticketId: number, body: u
         throw new HttpError(403, 'Denied access.');
     }
 
-    if(user.role === 'CLIENT' && ticket.clientId !== user.id){
-        throw new HttpError(403, 'Denied access.');
-
-    }
-    if(user.role === 'SERVICE_OWNER' && ticket.assigneeId !== user.id) {
+    if(!mayActOn(user,ticket)) {
         throw new HttpError(403, 'Denied access.');
     }
-
 
     const change: TicketChanged = { status: input.toStatus};
     let description: string | null = null;
@@ -123,10 +160,16 @@ export async function transitionTicket(user: AuthUser, ticketId: number, body: u
         change.closedAt = new Date();
     }
 
-    return ticketRepository.saveTransition(ticket.id, change, {
+    const saved = await ticketRepository.saveTransition(ticket.id, change, {
         ticketId: ticket.id,
         authorId: user.id,
+        fromStatus: ticket.status,
         status: input.toStatus,
         description,
     });
+    if(!saved) {
+        throw new HttpError(409, 'The ticket was already changed by another user. Reload and try again.');
+    }
+    return toResponse(user,saved);
+
 }
