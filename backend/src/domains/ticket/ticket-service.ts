@@ -86,10 +86,24 @@ function toResponse(user: AuthUser, ticket: TicketRecord) {
     return {...ticket, allowedActions: allowedActionsFor(user,ticket)};
 }
 
+function mayView(user: AuthUser, ticket: TicketRecord) {
+    if (user.role === 'CLIENT') {
+        return ticket.clientId === user.id;
+    }
+
+    if (user.role === 'SERVICE_OWNER') {
+        return ticket.assigneeId === user.id || ticket.assigneeId === null;
+    }
+    return user.role === 'MANAGER';
+}
+
 export async function getTicket(user: AuthUser, ticketId: number) {
     const ticket = await ticketRepository.findById(user.tenantId, ticketId);
     if(!ticket) {
         throw new HttpError(404, 'Ticket not found');
+    }
+    if(!mayView(user, ticket)) {
+        throw new HttpError (403, 'Denied access.');
     }
     return toResponse(user, ticket);
 }
