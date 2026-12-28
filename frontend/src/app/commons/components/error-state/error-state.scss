@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  color: var(--color-error);
+  text-align: center;
+}
+
+.icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+}
+
+p {
+  margin: 0;
+}

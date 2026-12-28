@@ -1,0 +1,14 @@
+<div class="state">
+    <mat-icon class="icon" aria-hidden="true">{{ icon() }}</mat-icon>
+    <p>{{ message() }}</p>
+
+    @if (actionLabel()) {
+        <button
+                type="button"
+                matButton="outlined"
+                (click)="action.emit()"
+        >
+            {{ actionLabel() }}
+        </button>
+    }
+</div>
