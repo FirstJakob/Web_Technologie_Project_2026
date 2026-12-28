@@ -1,30 +1,39 @@
 import { prisma } from '../../config/database.ts';
 import type { StatusEntryLog, TicketChanged, TicketRecord, TicketRepository } from "./ticket-repository.ts";
 
+const withTenant = { client: { select: { tenantId: true }}} as const;
+
+function toRecord(ticket: {
+    id: number;
+    clientId: number;
+    assigneeId: number | null;
+    status: TicketRecord['status'];
+    client: { tenantId: number };
+}): TicketRecord {
+    return {
+        id: ticket.id,
+        tenantId: ticket.client.tenantId,
+        clientId: ticket.clientId,
+        assigneeId: ticket.assigneeId,
+        status: ticket.status,
+    };
+}
+
 export const prismaTicketRepository: TicketRepository = {
     async findById(tenantId: number, ticketId: number) {
         const ticket = await prisma.ticket.findFirst({
             where: { id: ticketId, client: { tenantId }},
-            include: { client: { select: { tenantId: true}}},
+            include: withTenant,
         });
 
-        if (!ticket) {
-            return undefined;
-        }
-        return { 
-            id: ticket.id,
-            tenantId: ticket.client.tenantId,
-            clientId: ticket.clientId,
-            assigneeId: ticket.assigneeId,
-            status: ticket.status,
-        };
+        return ticket ? toRecord(ticket) : undefined;
     },
 
 
     async saveTransition(ticketId: number, change: TicketChanged, log: StatusEntryLog) {
-        const [ticket] = await prisma.$transaction([
-            prisma.ticket.update({
-                where: { id: ticketId },
+        return prisma.$transaction( async (tx) => {
+            const updated = await tx.ticket.updateMany({
+                where: { id: ticketId, status: log.fromStatus },
                 data: {
                     status: change.status,
                     assigneeId: change.assigneeId,
@@ -33,27 +42,27 @@ export const prismaTicketRepository: TicketRepository = {
                     resolutionSummary: change.resolutionSummary,
                     closedAt: change.closedAt,
                 },
-                include: { client: { select: { tenantId: true }}},
-            }),
-            prisma.statusLog.create({
-                data: {
+            });
+            if ( updated.count === 0) {
+                return undefined;
+            }
+
+            await tx.statusLog.create({
+                 data: {
                     ticketId: log.ticketId,
                     authorId: log.authorId,
+                    fromStatus: log.fromStatus,
                     status: log.status,
                     description: log.description,
                 },
-            }),
-        ]);
-
-        const record: TicketRecord = { 
-            id: ticket.id,
-            tenantId: ticket.client.tenantId,
-            clientId: ticket.clientId,
-            assigneeId: ticket.assigneeId,
-            status: ticket.status,
-        };
-        return record;
-
+            });
+       
+            const ticket = await tx.ticket.findUniqueOrThrow({
+                where: { id: ticketId},
+                include: withTenant,
+            });
+            return toRecord(ticket);
+        });
     },
 
 };

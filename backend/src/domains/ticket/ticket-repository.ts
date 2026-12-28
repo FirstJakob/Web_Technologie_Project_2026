@@ -21,6 +21,7 @@ export interface TicketChanged {
 export interface StatusEntryLog {
     ticketId: number;
     authorId: number;
+    fromStatus: TicketStatus;
     status: TicketStatus;
     description: string | null;
 }
@@ -28,7 +29,7 @@ export interface StatusEntryLog {
 export interface TicketRepository {
     findById(tenantId: number, ticketId: number): Promise<TicketRecord | undefined>;
     saveTransition(ticketId: number, change: TicketChanged, log: StatusEntryLog):
-    Promise<TicketRecord>;
+    Promise<TicketRecord | undefined>;
 }
 
 export const ticketRepository: TicketRepository = prismaTicketRepository;
