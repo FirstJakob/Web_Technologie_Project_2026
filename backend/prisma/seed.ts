@@ -36,6 +36,7 @@ async function seedTickets(tx: Prisma.TransactionClient, tenant: { id: number; n
       data: {
         clientId: client.id, serviceId: service.id, assigneeId: owner?.id,
         title: example.title, description: example.description, priority: example.priority,
+        area: example.area ?? null,
         status: example.status, openedAt, closedAt, resolutionSummary: example.summary,
         cancelReason: example.cancelReason, reopenReason: example.reopenReason,
       },
