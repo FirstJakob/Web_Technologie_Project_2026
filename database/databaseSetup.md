@@ -25,4 +25,7 @@ This is what it should look like
 npx prisma format
 npx prisma validate
 npx prisma studio
+
+npx prisma migrate reset
+npx prisma db seed
 ```
