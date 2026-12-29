@@ -1,0 +1,62 @@
+<header class="page-header">
+  <div>
+    <h1>My Tickets</h1>
+    <p>Track your current and past service requests.</p>
+  </div>
+  <div class="actions">
+    <button matButton="outlined" type="button" (click)="tickets.retry()"
+            [disabled]="tickets.state().status === 'loading'">Refresh</button>
+    <a matButton="filled" routerLink="/client/services">New request</a>
+  </div>
+</header>
+
+@if (tickets.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading-state label="Loading your tickets…" />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" retryLabel="Retry" (retry)="tickets.retry()" />
+    }
+    @case ('empty') {
+      <app-empty-state message="You have no service requests yet." />
+    }
+    @case ('data') {
+      <p class="result-count" role="status">{{ state.data.length }} {{ state.data.length === 1 ? 'ticket' : 'tickets' }}</p>
+      <div class="ticket-table" role="region" aria-label="Your service tickets" tabindex="0">
+        <table>
+          <caption class="visually-hidden">Your service requests, most recently updated first</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Service name</th>
+              <th scope="col">Urgency</th>
+              <th scope="col">Status</th>
+              <th scope="col">Last update</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of state.data; track ticket.id) {
+              <tr (click)="openTicket(ticket.id, $event)">
+                <th scope="row"><a [routerLink]="['/client/tickets', ticket.id]">#{{ ticket.id }}</a></th>
+                <td>
+                  <a [routerLink]="['/client/tickets', ticket.id]">{{ ticket.service.name }}</a>
+                  <span class="ticket-title">{{ ticket.title }}</span>
+                </td>
+                <td>{{ ticket.priority | titlecase }}</td>
+                <td><span class="badge">{{ ticket.status.replaceAll('_', ' ') | titlecase }}</span></td>
+                <td>
+                  @if (ticket.updatedAt) {
+                    <time [attr.datetime]="ticket.updatedAt">{{ ticket.updatedAt | date:'medium' }}</time>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

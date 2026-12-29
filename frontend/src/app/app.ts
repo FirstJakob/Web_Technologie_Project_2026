@@ -22,6 +22,14 @@ export class App {
       return links;
     }
 
+    if (user.role === 'CLIENT') {
+      links.push(
+        { path: '/client/services', label: 'New Service' },
+        { path: '/client/tickets', label: 'My Tickets' },
+      );
+      return links;
+    }
+
     const homePath = roleHome[user.role];
     for (const link of roleLinks) {
       if (link.path === homePath) {

@@ -1,0 +1,58 @@
+@use '../../client';
+
+.result-count {
+  margin-bottom: var(--space-4);
+}
+
+.ticket-table {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+table {
+  min-width: 720px;
+}
+
+tbody th {
+  background: var(--color-surface);
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover, tbody tr:focus-within {
+  background: var(--color-secondary);
+
+  th {
+    background: inherit;
+  }
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+th, td {
+  padding-block: var(--space-5);
+}
+
+.ticket-title {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.badge, time {
+  white-space: nowrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,0 +1,110 @@
+<a class="back-link" routerLink="/client/services">← Back to services</a>
+
+@if (service.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading-state label="Loading service details…" />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" retryLabel="Retry" (retry)="service.retry()" />
+    }
+    @case ('data') {
+      <header class="page-header">
+        <div>
+          <h1>{{ state.data.name }}</h1>
+          <p>{{ state.data.category.name }}</p>
+        </div>
+        <span class="badge">{{ state.data.availability ? 'Available' : 'Currently unavailable' }}</span>
+      </header>
+
+      <div class="details-layout">
+        <div class="stack">
+          <section class="card" aria-labelledby="service-description">
+            <div class="service-image" aria-hidden="true"><mat-icon>home_repair_service</mat-icon></div>
+            <div class="price-row">
+              <h2 id="service-description">About this service</h2>
+              <strong>{{ state.data.price | currency:'EUR' }}</strong>
+            </div>
+            <p class="preserve-lines">{{ state.data.description }}</p>
+            @if (state.data.coverageRadiusKm !== null) {
+              <p>Coverage radius: {{ state.data.coverageRadiusKm | number:'1.0-1' }} km</p>
+            }
+            @if (state.data.latitude !== null && state.data.longitude !== null) {
+              <p>Service location: {{ state.data.latitude }}, {{ state.data.longitude }}</p>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="service-reviews">
+            <h2 id="service-reviews">Ratings and reviews</h2>
+            @if (state.data.averageRating !== null) {
+              <p>{{ state.data.averageRating | number:'1.1-1' }} / 5 · {{ state.data.reviewCount }} reviews</p>
+            }
+            @for (review of state.data.recentReviews; track review.id) {
+              <article class="review">
+                <strong>{{ review.authorName }}</strong>
+                <span class="badge">{{ review.rating | number:'1.0-1' }} / 5</span>
+                <time class="muted" [attr.datetime]="review.createdAt">{{ review.createdAt | date:'mediumDate' }}</time>
+                @if (review.comment) {
+                  <p class="preserve-lines">{{ review.comment }}</p>
+                }
+              </article>
+            } @empty {
+              <p>No reviews yet.</p>
+            }
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="request-heading">
+          <h2 id="request-heading">Request this service</h2>
+          @if (!state.data.availability) {
+            <p>This service is currently unavailable for new requests.</p>
+          } @else {
+            <p>Describe what you need and choose the urgency.</p>
+            @if (options.state(); as optionState) {
+              @switch (optionState.status) {
+                @case ('loading') {
+                  <app-loading-state label="Loading request options…" />
+                }
+                @case ('error') {
+                  <app-error-state [message]="optionState.message" retryLabel="Retry" (retry)="options.retry()" />
+                }
+                @case ('data') {
+                  <form [formGroup]="form" (ngSubmit)="requestService()" [attr.aria-busy]="submitting()">
+                    <fieldset [disabled]="submitting()">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Request title</mat-label>
+                        <input matInput formControlName="title" maxlength="200" required>
+                        <mat-error>Enter a title of 1–200 characters.</mat-error>
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Describe your request</mat-label>
+                        <textarea matInput formControlName="description" rows="5" maxlength="2000" required></textarea>
+                        <mat-error>Enter a description of 1–2000 characters.</mat-error>
+                      </mat-form-field>
+                      <mat-form-field appearance="outline">
+                        <mat-label>Urgency</mat-label>
+                        <select matNativeControl formControlName="priority" required>
+                          <option value="" disabled>Choose urgency</option>
+                          @for (priority of optionState.data.priorities; track priority) {
+                            <option [value]="priority">{{ priority | titlecase }}</option>
+                          }
+                        </select>
+                        <mat-error>Choose the urgency.</mat-error>
+                      </mat-form-field>
+                      @if (formError()) {
+                        <p class="error" role="alert">{{ formError() }}</p>
+                      }
+                      <button matButton="filled" type="submit" [disabled]="submitting()">
+                        {{ submitting() ? 'Sending request…' : 'Send request' }}
+                      </button>
+                    </fieldset>
+                  </form>
+                }
+              }
+            }
+          }
+        </section>
+      </div>
+    }
+  }
+}

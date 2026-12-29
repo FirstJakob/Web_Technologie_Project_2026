@@ -1,0 +1,160 @@
+<a class="back-link" routerLink="/client/tickets">← Back to my tickets</a>
+
+@if (formError()) {
+  <p class="error" role="alert">{{ formError() }}</p>
+}
+
+@if (ticket.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading-state label="Loading ticket details…" />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" retryLabel="Retry" (retry)="ticket.retry()" />
+    }
+    @case ('data') {
+      <header class="page-header">
+        <div>
+          <h1>Ticket #{{ state.data.id }}</h1>
+          <p>{{ state.data.title }}</p>
+        </div>
+        <button matButton="outlined" type="button" (click)="refresh()" [disabled]="submitting()">Refresh</button>
+      </header>
+
+      <div class="details-layout">
+        <div class="stack">
+          <section class="card" aria-labelledby="ticket-overview">
+            <h2 id="ticket-overview">Request details</h2>
+            <a [routerLink]="['/client/services', state.data.service.id]">{{ state.data.service.name }}</a>
+            <dl>
+              <div><dt>Status</dt><dd><span class="badge">{{ state.data.status.replaceAll('_', ' ') | titlecase }}</span></dd></div>
+              <div><dt>Urgency</dt><dd>{{ state.data.priority | titlecase }}</dd></div>
+              <div><dt>Service owner</dt><dd>{{ state.data.assignee?.name ?? 'Not assigned yet' }}</dd></div>
+              <div><dt>Opened</dt><dd>{{ state.data.openedAt ? (state.data.openedAt | date:'medium') : '—' }}</dd></div>
+              <div><dt>Last update</dt><dd>{{ state.data.updatedAt ? (state.data.updatedAt | date:'medium') : '—' }}</dd></div>
+              @if (state.data.closedAt) {
+                <div><dt>Closed</dt><dd>{{ state.data.closedAt | date:'medium' }}</dd></div>
+              }
+            </dl>
+            <h3>Description</h3>
+            <p class="preserve-lines">{{ state.data.description }}</p>
+            @if (state.data.resolutionSummary) {
+              <h3 class="detail-heading">Resolution summary</h3>
+              <p class="preserve-lines">{{ state.data.resolutionSummary }}</p>
+            }
+            @if (state.data.cancelReason) {
+              <h3 class="detail-heading">Cancellation reason</h3>
+              <p class="preserve-lines">{{ state.data.cancelReason }}</p>
+            }
+            @if (state.data.reopenReason) {
+              <h3 class="detail-heading">Reopening reason</h3>
+              <p class="preserve-lines">{{ state.data.reopenReason }}</p>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="ticket-history">
+            <h2 id="ticket-history">History</h2>
+            <ol class="history">
+              @for (log of state.data.statusLogs; track log.id) {
+                <li>
+                  <strong>
+                    @if (log.fromStatus) {
+                      {{ log.fromStatus.replaceAll('_', ' ') | titlecase }} →
+                    }
+                    {{ log.status.replaceAll('_', ' ') | titlecase }}
+                  </strong>
+                  <time class="muted" [attr.datetime]="log.timestamp">{{ log.timestamp | date:'medium' }}</time>
+                  @if (log.author) {
+                    <span class="muted">by {{ log.author.name }}</span>
+                  }
+                  @if (log.description) {
+                    <p class="preserve-lines">{{ log.description }}</p>
+                  }
+                </li>
+              } @empty {
+                <li>No history entries yet.</li>
+              }
+            </ol>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card" aria-labelledby="ticket-actions">
+            <h2 id="ticket-actions">Ticket actions</h2>
+            <div class="actions">
+              @for (action of state.data.allowedActions; track action.toStatus) {
+                <button matButton="outlined" type="button" (click)="chooseAction(action)" [disabled]="submitting()">
+                  {{ actionLabel(action) }}
+                </button>
+              } @empty {
+                <p>No actions are available for this ticket right now.</p>
+              }
+            </div>
+
+            @if (selectedAction(); as action) {
+              <form [formGroup]="actionForm" (ngSubmit)="confirmAction()" [attr.aria-busy]="submitting()">
+                <fieldset [disabled]="submitting()">
+                  <h3>{{ actionLabel(action) }}</h3>
+                  @if (action.requires === 'reason') {
+                    <mat-form-field appearance="outline">
+                      <mat-label>Reason</mat-label>
+                      <textarea matInput formControlName="reason" rows="4" maxlength="2000" required></textarea>
+                      <mat-error>Enter a reason of 1–2000 characters.</mat-error>
+                    </mat-form-field>
+                  } @else {
+                    <p>Confirm that the service request is complete.</p>
+                    @if (state.data.canReview) {
+                      <p>You can submit your review below before confirming completion.</p>
+                    }
+                  }
+                  <div class="actions confirm-actions">
+                    <button matButton="filled" type="submit" [disabled]="submitting()">
+                      {{ submitting() ? 'Saving…' : actionLabel(action) }}
+                    </button>
+                    <button matButton="outlined" type="button" (click)="selectedAction.set(null)" [disabled]="submitting()">
+                      Back
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            }
+          </section>
+
+          @if (state.data.canReview) {
+            <section class="card" aria-labelledby="write-review">
+              <h2 id="write-review">Rate this service</h2>
+              <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" [attr.aria-busy]="submitting()">
+                <fieldset [disabled]="submitting()">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Rating out of 5</mat-label>
+                    <input matInput type="number" formControlName="rating" min="1" max="5" step="any" required>
+                    <mat-error>Enter a rating between 1 and 5.</mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Your review</mat-label>
+                    <textarea matInput formControlName="comment" rows="4" maxlength="2000" required></textarea>
+                    <mat-error>Enter a review of 1–2000 characters.</mat-error>
+                  </mat-form-field>
+                  <button matButton="filled" type="submit" [disabled]="submitting()">
+                    {{ submitting() ? 'Saving…' : 'Submit review' }}
+                  </button>
+                </fieldset>
+              </form>
+            </section>
+          }
+
+          @if (state.data.review; as review) {
+            <section class="card" aria-labelledby="your-review">
+              <h2 id="your-review">Your review</h2>
+              <span class="badge">{{ review.rating | number:'1.0-1' }} / 5</span>
+              <p class="muted">{{ review.createdAt | date:'medium' }}</p>
+              @if (review.comment) {
+                <p class="preserve-lines">{{ review.comment }}</p>
+              }
+            </section>
+          }
+        </div>
+      </div>
+    }
+  }
+}

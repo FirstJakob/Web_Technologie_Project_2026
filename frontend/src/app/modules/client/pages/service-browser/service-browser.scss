@@ -1,0 +1,50 @@
+@use '../../client';
+
+.filters {
+  margin-bottom: var(--space-5);
+  background: var(--color-secondary);
+}
+
+.filter-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-4);
+}
+
+details {
+  margin-bottom: var(--space-4);
+}
+
+summary {
+  width: fit-content;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  color: var(--color-primary-dark);
+  font-weight: 500;
+}
+
+.coordinates {
+  margin-top: var(--space-4);
+}
+
+.result-count {
+  margin-bottom: var(--space-4);
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 900px) {
+  .service-grid, .filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .service-grid, .filter-fields {
+    grid-template-columns: 1fr;
+  }
+}

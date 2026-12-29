@@ -143,7 +143,11 @@ npm start
 | `/forgot-password` | Password reset request |
 | `/reset-password` | New password |
 | `/profile` | Shared profile |
-| `/client` | Client |
+| `/client` | Redirects to the service browser |
+| `/client/services` | New Service: browse, search and filter services |
+| `/client/services/:serviceId` | Service details and request form |
+| `/client/tickets` | My Tickets: own current and past requests |
+| `/client/tickets/:ticketId` | Ticket details, history, actions and reviews |
 | `/manager` | Manager |
 | `/service-owner` | Service Owner |
 | `/accountant` | Accountant |
@@ -170,3 +174,4 @@ npm start
   Keep HTTP setup in `app.ts` and server startup in `server.ts`.
 
 See [Client API](docs/client-api.md) for service browsing, client tickets and reviews.
+See [Client views](docs/client-views.md) for the frontend structure and manual checks.

@@ -1,0 +1,28 @@
+<a class="card service-card" [routerLink]="['/client/services', service().id]"
+   [attr.aria-label]="'View details for ' + service().name">
+  <div class="service-image" aria-hidden="true">
+    <mat-icon>home_repair_service</mat-icon>
+  </div>
+  <div class="summary">
+    <span class="category">{{ service().category.name }}</span>
+    <span class="availability" [class.unavailable]="!service().availability">
+      {{ service().availability ? 'Available' : 'Unavailable' }}
+    </span>
+  </div>
+  <div class="heading">
+    <h2>{{ service().name }}</h2>
+    <strong>{{ service().price | currency:'EUR' }}</strong>
+  </div>
+  <p class="description">{{ service().description }}</p>
+  <p class="rating">
+    <mat-icon aria-hidden="true">star</mat-icon>
+    @if (service().averageRating !== null) {
+      <span>{{ service().averageRating | number:'1.1-1' }} / 5 ({{ service().reviewCount }} reviews)</span>
+    } @else {
+      <span>No reviews yet</span>
+    }
+  </p>
+  @if (service().distanceKm != null) {
+    <p>{{ service().distanceKm | number:'1.0-1' }} km away</p>
+  }
+</a>

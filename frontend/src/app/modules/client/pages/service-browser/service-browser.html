@@ -1,0 +1,133 @@
+<header class="page-header">
+  <div>
+    <h1>New Service</h1>
+    <p>Find a service and send a request.</p>
+  </div>
+</header>
+
+<form class="card filters" [formGroup]="form" (ngSubmit)="applyFilters()" aria-label="Search and filter services">
+  <mat-form-field appearance="outline">
+    <mat-label>Search for a service</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" formControlName="search" maxlength="200">
+    <mat-error>Search must be at most 200 characters.</mat-error>
+  </mat-form-field>
+
+  <div class="filter-fields">
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <select matNativeControl formControlName="categoryId">
+        <option value="">All categories</option>
+        @if (categories.state(); as state) {
+          @if (state.status === 'data') {
+            @for (category of state.data; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          }
+        }
+      </select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Availability</mat-label>
+      <select matNativeControl formControlName="availability">
+        <option value="">All services</option>
+        <option value="true">Available</option>
+        <option value="false">Unavailable</option>
+      </select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Minimum rating</mat-label>
+      <select matNativeControl formControlName="minRating">
+        <option [ngValue]="null">Any rating</option>
+        @for (rating of [5, 4, 3, 2, 1]; track rating) {
+          <option [ngValue]="rating">{{ rating }}+ stars</option>
+        }
+      </select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Minimum price (€)</mat-label>
+      <input matInput type="number" formControlName="minPrice" min="0" step="0.01">
+      <mat-error>Enter a nonnegative price.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Maximum price (€)</mat-label>
+      <input matInput type="number" formControlName="maxPrice" min="0" step="0.01">
+      <mat-error>Enter a nonnegative price.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sort by</mat-label>
+      <select matNativeControl formControlName="sort">
+        <option value="name">Service name</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="rating-desc">Rating: high to low</option>
+        <option value="rating-asc">Rating: low to high</option>
+      </select>
+    </mat-form-field>
+  </div>
+
+  <details>
+    <summary>Filter by proximity</summary>
+    <p>Enter your coordinates to find services covering your location.</p>
+    <div class="filter-fields coordinates">
+      <mat-form-field appearance="outline">
+        <mat-label>Latitude</mat-label>
+        <input matInput type="number" formControlName="latitude" min="-90" max="90" step="any">
+        <mat-error>Enter a latitude between -90 and 90.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Longitude</mat-label>
+        <input matInput type="number" formControlName="longitude" min="-180" max="180" step="any">
+        <mat-error>Enter a longitude between -180 and 180.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Maximum distance (km)</mat-label>
+        <input matInput type="number" formControlName="maxDistanceKm" min="0" step="any">
+        <mat-error>Enter a nonnegative distance.</mat-error>
+      </mat-form-field>
+    </div>
+  </details>
+
+  @if (filterError()) {
+    <p class="error" role="alert">{{ filterError() }}</p>
+  }
+  @if (categories.state(); as state) {
+    @if (state.status === 'error') {
+      <app-error-state [message]="state.message" retryLabel="Retry categories" (retry)="categories.retry()" />
+    }
+  }
+  <div class="actions">
+    <button matButton="filled" type="submit">Apply filters</button>
+    <button matButton="outlined" type="button" (click)="clearFilters()">Clear filters</button>
+  </div>
+</form>
+
+<section aria-label="Service results" [attr.aria-busy]="services.state().status === 'loading'">
+  @if (services.state(); as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <app-loading-state label="Loading services…" />
+      }
+      @case ('error') {
+        <app-error-state [message]="state.message" retryLabel="Retry" (retry)="services.retry()" />
+      }
+      @case ('empty') {
+        <app-empty-state icon="search_off" message="No services match your filters."
+                         actionLabel="Clear filters" (action)="clearFilters()" />
+      }
+      @case ('data') {
+        <p class="result-count" role="status">{{ state.data.length }} {{ state.data.length === 1 ? 'service' : 'services' }}</p>
+        <div class="service-grid">
+          @for (service of state.data; track service.id) {
+            <app-service-card [service]="service" />
+          }
+        </div>
+      }
+    }
+  }
+</section>
