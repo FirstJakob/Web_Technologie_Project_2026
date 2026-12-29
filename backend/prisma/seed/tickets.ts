@@ -14,6 +14,7 @@ export interface TicketExample {
   reopenReason?: string;
   note?: string;
   materials?: string;
+  review?: { rating: number; comment: string };
 }
 
 const zid = 'zidarbeiter1@aau.at';
@@ -30,6 +31,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Email setup needed',
       description: 'Need help with email setup.',
       summary: 'Email setup successfully.',
+      review: { rating: 4.5, comment: 'Quick setup.' },
       note: 'Test sending and receiving on the desktop and phone.',
     },
     {
@@ -53,6 +55,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Password expired before enrollment',
       description: 'I can no longer sign in to confirm my course places.',
       summary: 'Verified identity at the desk and issued a reset link for the student portal.',
+      review: { rating: 5, comment: 'I was able to enroll before the deadline. Thank you for walking me through the reset.' },
     },
     {
       service: 'Password Reset', status: 'ON_HOLD', priority: 'MEDIUM', daysAgo: 36, owner: nora,
@@ -86,12 +89,14 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Student account disabled after exchange',
       description: 'My registration is active again but I cannot access Moodle.',
       summary: 'Reactivated the student account after checking enrollment and tested Moodle access.',
+      review: { rating: 3, comment: 'My courses are back. A confirmation email would have saved a trip to the desk.' },
     },
     {
       service: 'Account Unlock', status: 'CLOSED', priority: 'LOW', daysAgo: 121, owner: zid,
       title: 'Library terminal rejects my login',
       description: 'I exceeded the sign-in limit at the journal terminal.',
       summary: 'Cleared the lockout after verifying the library card.',
+      review: { rating: 4, comment: 'The library terminal accepted my card on the next attempt.' },
     },
     {
       service: 'Permission Request', status: 'IN_PROGRESS', priority: 'HIGH', daysAgo: 9, owner: zid,
@@ -115,12 +120,14 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Missing lab booking rights',
       description: 'The robotics calendar is read-only despite my coordinator role.',
       summary: 'Added the coordinator group to the booking calendar and verified write access.',
+      review: { rating: 2, comment: 'I can book the lab now, but I had to chase the request twice.' },
     },
     {
       service: 'Wi-Fi Support', status: 'RESOLVED', priority: 'MEDIUM', daysAgo: 55, owner: simon,
       title: 'Wi-Fi drops between lecture halls',
       description: 'My laptop disconnects whenever I walk from HS B to the annex.',
       summary: 'Updated the roaming profile and checked both access points.',
+      review: { rating: 5, comment: 'I walked across campus during a call without dropping out.' },
     },
     {
       service: 'Wi-Fi Support', status: 'IN_PROGRESS', priority: 'URGENT', daysAgo: 3, owner: nora,
@@ -151,6 +158,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'VPN fails after operating system upgrade',
       description: 'The tunnel closes just after the second factor on my home PC.',
       summary: 'Reinstalled the supported VPN client and verified a remote session.',
+      review: { rating: 4, comment: 'The instructions for reconnecting from home were easy to follow.' },
     },
     {
       service: 'VPN Access', status: 'NEW', priority: 'MEDIUM', daysAgo: 0,
@@ -174,6 +182,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'No network at reception desk',
       description: 'The front desk lost access to the visitor system after furniture was moved.',
       summary: 'Replaced the damaged patch cable and tested the visitor system.',
+      review: { rating: 5, comment: 'Reception was back online before our visitors arrived.' },
       note: 'Link light returns with a temporary cable. Replace the damaged lead.',
       materials: 'Cat 6 patch cable',
     },
@@ -203,6 +212,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Lecture stream encoder offline',
       description: 'The encoder in the main hall cannot reach the streaming server.',
       summary: 'Corrected the port VLAN and confirmed a live test stream.',
+      review: { rating: 4, comment: 'The stream worked throughout the event after the repair.' },
     },
     {
       service: 'Network Configuration', status: 'RESOLVED', priority: 'MEDIUM', daysAgo: 97, owner: nora,
@@ -226,6 +236,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Loose charging socket',
       description: 'The training laptop only charges if the cable is held at an angle.',
       summary: 'Fitted a new charging socket and tested the adapter under load.',
+      review: { rating: 2, comment: 'The repair works, but nobody told me the laptop was ready for pickup.' },
       note: 'Bench test confirms intermittent contact at the socket.',
       materials: 'DC jack assembly',
     },
@@ -251,6 +262,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Dark band across editing monitor',
       description: 'A black strip obscures subtitles in the media lab.',
       summary: 'Replaced the faulty panel and calibrated the new display.',
+      review: { rating: 5, comment: 'I can finally check subtitles without moving the video window.' },
       note: 'The fault follows the display across two workstations.',
       materials: '27-inch monitor',
     },
@@ -308,6 +320,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'File server console will not boot',
       description: 'Our lab cannot start the workstation used to administer the file server.',
       summary: 'Replaced a failed memory module and completed two clean boot cycles.',
+      review: { rating: 3, comment: 'The console works again. I would have liked an estimate of the downtime.' },
       note: 'One module failed the extended memory test.',
       materials: '16 GB memory module',
     },
@@ -316,12 +329,14 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Install statistics package for tutorials',
       description: 'The teaching image lacks the packages used in the regression course.',
       summary: 'Deployed the approved package bundle and ran the sample worksheet.',
+      review: { rating: 5, comment: 'Every student could run the exercises on the first try.' },
     },
     {
       service: 'Software Installation', status: 'RESOLVED', priority: 'HIGH', daysAgo: 13, owner: simon,
       title: 'Administrator prompt blocks microscope tools',
       description: 'The imaging suite requests elevated rights on each launch.',
       summary: 'Installed the device driver system-wide and tested a standard user session.',
+      review: { rating: 4, comment: 'The camera now starts without an administrator prompt.' },
     },
     {
       service: 'Software Installation', status: 'ASSIGNED', priority: 'LOW', daysAgo: 0, owner: nora,
@@ -402,6 +417,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Image cut off on the right',
       description: 'The last column of my slides is outside the screen in HS D.',
       summary: 'Reset the projector aspect ratio and saved the correct input preset.',
+      review: { rating: 3, comment: 'The image fits the screen again. The initial appointment was rescheduled twice.' },
     },
     {
       service: 'Microphone Support', status: 'ON_HOLD', priority: 'MEDIUM', daysAgo: 9, owner: zid,
@@ -427,6 +443,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Feedback during hybrid seminars',
       description: 'Remote speakers hear a loud echo when the desk microphone is active.',
       summary: 'Enabled echo cancellation and tested with a remote participant.',
+      review: { rating: 1, comment: 'The echo is gone, but we had to cancel a seminar while waiting for updates.' },
     },
     {
       service: 'Smartboard Support', status: 'RESOLVED', priority: 'LOW', daysAgo: 28, owner: simon,
@@ -495,6 +512,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Exam papers print on one side only',
       description: 'The secure printer ignores duplex settings for exam booklets.',
       summary: 'Reinstalled the duplex driver and printed a sample booklet.',
+      review: { rating: 5, comment: 'The test booklet saved us a lot of paper.' },
     },
   ],
   'Test Company Two': [
@@ -514,6 +532,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Laptop does not charge at hot desk',
       description: 'The device reports low power whenever I use the window desk.',
       summary: 'Fitted the correct power supply and verified charging under load.',
+      review: { rating: 4, comment: 'My laptop stays charged through a full day at the shared desk.' },
       note: 'The loan unit needs a higher output than the installed adapter.',
       materials: '90 W power supply',
     },
@@ -527,6 +546,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Badge releases another print queue',
       description: 'The east office reader points to the west office printer.',
       summary: 'Corrected the reader mapping and confirmed local job release.',
+      review: { rating: 5, comment: 'My badge now releases jobs at the correct printer.' },
     },
     {
       service: 'Secure Printing', status: 'ON_HOLD', priority: 'LOW', daysAgo: 22, owner: omar,
@@ -597,6 +617,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
       title: 'Duplicate folders after archive move',
       description: 'Several completed projects appear twice in the archive index.',
       summary: 'Rebuilt the index and confirmed one entry per project.',
+      review: { rating: 3, comment: 'The folder list looks right again. The follow-up could have been clearer.' },
     },
     {
       service: 'Archive Migration', status: 'IN_PROGRESS', priority: 'MEDIUM', daysAgo: 15, owner: julia,

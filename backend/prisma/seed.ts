@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { prisma } from '../src/config/database.ts';
 import type { Prisma } from '../src/generated/prisma_client/client.ts';
 import { catalog } from './seed/catalog.ts';
+import { seedReports } from './seed/reports.ts';
 import { ticketHistory } from './seed/ticket-history.ts';
 import { ticketsByTenant } from './seed/tickets.ts';
 import { prepareUsers, tenants } from './seed/users.ts';
@@ -20,6 +21,7 @@ async function seedTickets(tx: Prisma.TransactionClient, tenant: { id: number; n
   const services = await tx.service.findMany({ where: { category: { tenantId: tenant.id } } });
   const statusLogs: Prisma.StatusLogCreateManyInput[] = [];
   const workLogs: Prisma.WorkLogCreateManyInput[] = [];
+  const reviews: Prisma.ReviewCreateManyInput[] = [];
 
   for (const [index, example] of ticketsByTenant[tenant.name].entries()) {
     const client = example.client
@@ -40,9 +42,19 @@ async function seedTickets(tx: Prisma.TransactionClient, tenant: { id: number; n
     });
     statusLogs.push(...logs.map(log => ({ ...log, ticketId: id })));
     workLogs.push(...work.map(log => ({ ...log, ticketId: id })));
+    if (example.review) {
+      // Bewertungen gehören über das Ticket zum Client und entstehen vor der Bestätigung.
+      const resolved = logs.find(log => log.status === 'RESOLVED');
+      assert(resolved && !example.reopenReason);
+      const createdAt = new Date(resolved.timestamp.getTime() + 60 * 60_000);
+      assert(createdAt <= now && (!closedAt || createdAt < closedAt));
+      assert(example.review.rating >= 1 && example.review.rating <= 5);
+      reviews.push({ ticketId: id, ...example.review, createdAt });
+    }
   }
   await tx.statusLog.createMany({ data: statusLogs });
   await tx.workLog.createMany({ data: workLogs });
+  await tx.review.createMany({ data: reviews });
 }
 
 async function main() {
@@ -84,6 +96,7 @@ async function main() {
     for (const tenant of createdTenants) {
       await seedTickets(tx, tenant, now);
     }
+    await seedReports(tx, now);
   }, { timeout: 30000 });
 
   console.log('Seed completed successfully.');
