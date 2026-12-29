@@ -1,0 +1,159 @@
+@use '@angular/cdk';
+@use '../../components/ticket-badges';
+
+@include cdk.a11y-visually-hidden();
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.statistics {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover, &:focus-visible {
+      border-color: var(--color-primary);
+      background: var(--color-secondary);
+    }
+  }
+
+  strong {
+    grid-area: 2 / 1;
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--color-text);
+  }
+
+  mat-icon {
+    color: var(--color-primary);
+  }
+}
+
+section.card, h2, dl, dd {
+  margin: 0;
+}
+
+dl {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+  font-weight: 500;
+}
+
+dt {
+  float: left;
+}
+
+dd {
+  text-align: right;
+  font-weight: 600;
+}
+
+.track, .track span {
+  display: block;
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: currentColor;
+}
+
+.track {
+  margin-top: var(--space-2);
+  background: var(--color-secondary);
+}
+
+header, .badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+header {
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding-block: var(--space-3);
+  text-decoration: none;
+  font-size: 0.875rem;
+
+  & + .ticket {
+    border-top: 1px solid var(--color-border);
+  }
+
+  strong {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  &:hover strong, &:focus-visible strong {
+    text-decoration: underline;
+  }
+}
+
+.ticket-id {
+  font-weight: 600;
+}
+
+time {
+  color: var(--color-text-secondary);
+}
+
+.badges {
+  grid-column: 2 / -1;
+}
+
+@media (max-width: 960px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .statistics a {
+    padding: var(--space-3);
+    font-size: 0.875rem;
+  }
+
+  .ticket {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ticket strong, .badges {
+    grid-column: 1 / -1;
+  }
+
+  time {
+    grid-area: 1 / 2;
+  }
+}

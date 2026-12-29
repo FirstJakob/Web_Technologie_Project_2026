@@ -8,6 +8,8 @@ export interface Ticket {
   status: string;
   priority: typeof priorities[number];
   openedAt: string;
+  assignedAt: string;
+  updatedAt?: string;
   description: string;
   internalNotes?: string;
 }
