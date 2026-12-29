@@ -41,6 +41,23 @@
       </select>
     </label>
   }
+  <div class="area-filter">
+    <label for="ticket-area">Area</label>
+    <div class="search">
+      <input #area id="ticket-area" type="text" placeholder="All areas" [matAutocomplete]="areaOptions"
+             [value]="filters().area" (input)="setArea(area.value)" />
+      @if (filters().area) {
+        <button type="button" aria-label="Clear area" (click)="setArea(''); area.focus()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <mat-autocomplete #areaOptions="matAutocomplete" (optionSelected)="setArea($event.option.value, true)">
+      @for (name of suggestions(); track name) {
+        <mat-option [value]="name">{{ name }}</mat-option>
+      }
+    </mat-autocomplete>
+  </div>
   <button type="button" (click)="reset()">
     <mat-icon>restart_alt</mat-icon>
     Reset Filters

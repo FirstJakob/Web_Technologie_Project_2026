@@ -112,7 +112,16 @@ select {
     font-weight: 400;
   }
 
-  button {
+  label:last-of-type, .area-filter {
+    grid-column: 1 / -1;
+  }
+
+  .search {
+    margin-top: var(--space-1);
+    font-weight: 400;
+  }
+
+  > button {
     grid-column: 1 / -1;
     justify-self: end;
   }
