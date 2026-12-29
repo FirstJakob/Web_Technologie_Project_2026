@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "category": "IT support",
+    "serviceName": "ZID",
+    "serviceOwnerName": "ZID Arbeiter",
+    "priority": "URGENT",
+    "ticketStatus": "IN_PROGRESS"
+  },
+  {
+    "id": 2,
+    "category": "IT support",
+    "serviceName": "ZID",
+    "serviceOwnerName": "ZID Arbeiter",
+    "priority": "HIGH",
+    "ticketStatus": "ASSIGNED"
+  },
+  {
+    "id": 3,
+    "category": "IT support",
+    "serviceName": "ZID",
+    "serviceOwnerName": "ZID Arbeiter",
+    "priority": "MEDIUM",
+    "ticketStatus": "NEW"
+  },
+  {
+    "id": 4,
+    "category": "IT support",
+    "serviceName": "ZID",
+    "serviceOwnerName": "ZID Arbeiter",
+    "priority": "LOW",
+    "ticketStatus": "ON_HOLD"
+  },
+  {
+    "id": 5,
+    "category": "IT support",
+    "serviceName": "ZID",
+    "serviceOwnerName": "ZID Arbeiter",
+    "priority": "MEDIUM",
+    "ticketStatus": "RESOLVED"
+  }
+]
