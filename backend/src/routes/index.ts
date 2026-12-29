@@ -10,8 +10,8 @@ export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);
 apiRouter.use('/auth', authenticationRouter);
-apiRouter.use('/tenants/:tenantId', authenticate, requireTenant, roleSessionRouter);
 apiRouter.use('/tenants/:tenantId/tickets', authenticate, requireTenant, ticketRouter);
+apiRouter.use('/tenants/:tenantId', authenticate, requireTenant, roleSessionRouter);
 
 apiRouter.get("/test-db", async (_req, res) => {
     const userCount = await prisma.user.count();

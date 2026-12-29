@@ -1,4 +1,5 @@
 import type { TicketStatus } from './ticket-status.ts';
+import type { Priority } from '../../generated/prisma_client/enums.ts';
 import { prismaTicketRepository } from './prisma-ticket-repository.ts';
 
 export interface TicketRecord {
@@ -26,7 +27,35 @@ export interface StatusEntryLog {
     description: string | null;
 }
 
+export interface AssignedTicket {
+    id: number;
+    title: string;
+    serviceId: number;
+    serviceName: string;
+    area: string | null;
+    status: TicketStatus;
+    priority: Priority;
+    openedAt: Date | null;
+    assignedAt: Date | null;
+    updatedAt: Date | null;
+}
+
+export interface AssignedTicketDetails extends AssignedTicket {
+    description: string;
+    workLogs: {
+        id: number;
+        authorName: string;
+        timeSpentMin: number | null;
+        materialsUsed: string | null;
+        internalNotes: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+    }[];
+}
+
 export interface TicketRepository {
+    findAssigned(tenantId: number, assigneeId: number): Promise<AssignedTicket[]>;
+    findAssignedById(tenantId: number, assigneeId: number, ticketId: number): Promise<AssignedTicketDetails | undefined>;
     findById(tenantId: number, ticketId: number): Promise<TicketRecord | undefined>;
     saveTransition(ticketId: number, change: TicketChanged, log: StatusEntryLog):
     Promise<TicketRecord | undefined>;

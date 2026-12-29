@@ -97,6 +97,16 @@ function mayView(user: AuthUser, ticket: TicketRecord) {
     return user.role === 'MANAGER';
 }
 
+export function getAssignedTickets(user: AuthUser) {
+    return ticketRepository.findAssigned(user.tenantId, user.id);
+}
+
+export async function getAssignedTicket(user: AuthUser, ticketId: number) {
+    const ticket = await ticketRepository.findAssignedById(user.tenantId, user.id, ticketId);
+    if (!ticket) throw new HttpError(404, 'Ticket not found');
+    return ticket;
+}
+
 export async function getTicket(user: AuthUser, ticketId: number) {
     const ticket = await ticketRepository.findById(user.tenantId, ticketId);
     if(!ticket) {
