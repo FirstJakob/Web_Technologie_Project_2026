@@ -14,7 +14,7 @@
                 <app-empty-state message="No dashboard data available." />
             }
             @case ("data") {
-                <pre class="dashboard_data">{{ state.data | json }}</pre>
+                <app-ticket-triage [tickets]="state.data.tickets" />
             }
         }
     </section>
