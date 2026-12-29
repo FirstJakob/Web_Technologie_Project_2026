@@ -5,6 +5,7 @@ export interface TicketExample {
   status: TicketStatus;
   priority: Priority;
   daysAgo: number;
+  client?: string;
   owner?: string;
   title: string;
   description: string;
@@ -25,6 +26,7 @@ export const ticketsByTenant: Record<string, TicketExample[]> = {
   'AAU': [
     {
       service: 'Email Services', status: 'RESOLVED', priority: 'HIGH', daysAgo: 9, owner: zid,
+      client: 'max.mustermann@aau.at',
       title: 'Email setup needed',
       description: 'Need help with email setup.',
       summary: 'Email setup successfully.',

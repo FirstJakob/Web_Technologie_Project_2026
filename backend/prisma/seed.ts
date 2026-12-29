@@ -1,146 +1,100 @@
-import "dotenv/config";
-import { prisma } from "../src/config/database";
-import { hashPassword } from "../src/domains/user/password";
-import {Priority, Role, TicketStatus} from "../src/generated/prisma_client/enums";
+import 'dotenv/config';
+import assert from 'node:assert/strict';
+import { prisma } from '../src/config/database.ts';
+import type { Prisma } from '../src/generated/prisma_client/client.ts';
+import { catalog } from './seed/catalog.ts';
+import { ticketHistory } from './seed/ticket-history.ts';
+import { ticketsByTenant } from './seed/tickets.ts';
+import { prepareUsers, tenants } from './seed/users.ts';
 
-const password = process.env.AUTH_SEED_PASSWORD;
-if (!password || password.length < 12) {
-    throw new Error('Set AUTH_SEED_PASSWORD to a local development password of at least 12 characters.');
+class SeedError extends Error {}
+
+async function seedTickets(tx: Prisma.TransactionClient, tenant: { id: number; name: string }, now: Date) {
+  const users = await tx.user.findMany({
+    where: { tenantId: tenant.id },
+    select: { id: true, tenantId: true, role: true, email: true },
+    orderBy: { id: 'asc' },
+  });
+  const clients = users.filter(user => user.role === 'CLIENT');
+  const managers = users.filter(user => user.role === 'MANAGER');
+  const services = await tx.service.findMany({ where: { category: { tenantId: tenant.id } } });
+  const statusLogs: Prisma.StatusLogCreateManyInput[] = [];
+  const workLogs: Prisma.WorkLogCreateManyInput[] = [];
+
+  for (const [index, example] of ticketsByTenant[tenant.name].entries()) {
+    const client = example.client
+      ? clients.find(user => user.email === example.client)
+      : clients[index % clients.length];
+    const manager = managers[index % managers.length];
+    const owner = users.find(user => user.email === example.owner);
+    const service = services.find(item => item.name === example.service);
+    assert(client && service && (!example.owner || owner));
+    const { logs, work, openedAt, closedAt } = ticketHistory(example, client, manager, owner, index, now);
+    const { id } = await tx.ticket.create({
+      data: {
+        clientId: client.id, serviceId: service.id, assigneeId: owner?.id,
+        title: example.title, description: example.description, priority: example.priority,
+        status: example.status, openedAt, closedAt, resolutionSummary: example.summary,
+        cancelReason: example.cancelReason, reopenReason: example.reopenReason,
+      },
+    });
+    statusLogs.push(...logs.map(log => ({ ...log, ticketId: id })));
+    workLogs.push(...work.map(log => ({ ...log, ticketId: id })));
+  }
+  await tx.statusLog.createMany({ data: statusLogs });
+  await tx.workLog.createMany({ data: workLogs });
 }
 
 async function main() {
-    const tenant = await prisma.tenant.create({
-        data: {
-            name: 'AAU',
-        },
-    });
+  const password = process.env.AUTH_SEED_PASSWORD;
+  if (!password || password.length < 12 || password.length > 1024) {
+    throw new SeedError('Set AUTH_SEED_PASSWORD to a local development password of 12 to 1024 characters.');
+  }
+  if (!process.env.DATABASE_URL?.trim()) {
+    throw new SeedError('Set DATABASE_URL to an empty, migrated development database.');
+  }
 
-    const secondTenant = await prisma.tenant.create({
-        data: {
-            name: 'Test Company Two',
-        },
-    });
+  // Für jedes Konto separat hashen, bevor die Transaktion beginnt.
+  const accounts = await prepareUsers(password);
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    // Alle anderen Tabellen hängen direkt oder indirekt von Tenant ab.
+    if (await tx.tenant.count()) {
+      throw new SeedError('Seed stopped. Use an empty, migrated database. Existing data was left untouched.');
+    }
 
-    //three hard-coded development users; all log in with the password from AUTH_SEED_PASSWORD
-    const serviceOwner = await prisma.user.create({
-        data: {
-            tenantId: tenant.id,
-            name: 'ZID Arbeiter',
-            email: 'zidarbeiter1@aau.at',
-            passwordHash: await hashPassword(password),
-            role: Role.SERVICE_OWNER,
-        },
+    const createdTenants = await tx.tenant.createManyAndReturn({
+      data: tenants.map(({ name }) => ({ name })),
     });
+    for (const tenant of createdTenants) {
+      await tx.user.createMany({
+        data: accounts.filter(item => item.tenant === tenant.name)
+          .map(({ account, passwordHash }) => ({ ...account, passwordHash, tenantId: tenant.id })),
+      });
 
-    const client = await prisma.user.create({
-        data: {
-            tenantId: tenant.id,
-            name: 'Max Mustermann',
-            email: 'max.mustermann@aau.at',
-            passwordHash: await hashPassword(password),
-            role: Role.CLIENT,
-        },
-    });
+      for (const category of catalog.filter(item => item.tenant === tenant.name)) {
+        const { id } = await tx.category.create({
+          data: { id: category.id, name: category.name, tenantId: tenant.id },
+        });
+        await tx.service.createMany({
+          data: category.services.map(service => ({ ...service, categoryId: id })),
+        });
+      }
+    }
+    for (const tenant of createdTenants) {
+      await seedTickets(tx, tenant, now);
+    }
+  }, { timeout: 30000 });
 
-    const manager = await prisma.user.create({
-        data: {
-            tenantId: tenant.id,
-            name: 'Erika Musterfrau',
-            email: 'erika.musterfrau@aau.at',
-            passwordHash: await hashPassword(password),
-            role: Role.MANAGER,
-        },
-    });
-
-    const category = await prisma.category.create({
-        data: {
-            id: 1,
-            tenantId: tenant.id,
-            name: 'IT Support',
-        },
-    });
-
-    const service = await prisma.service.create({
-        data: {
-            categoryId: category.id,
-            name: 'Email Services',
-            description: 'Some email service description.',
-            price: '125.50',
-            availability: true,
-            visibility: true,
-            latitude: 123.123,
-            longitude: 123.123,
-            coverageRadiusKm: 123.0,
-        },
-    });
-
-    const ticket = await prisma.ticket.create({
-        data: {
-            clientId: client.id,
-            serviceId: service.id,
-            assigneeId: serviceOwner.id,
-            title: 'Email setup needed',
-            description: 'Need help with email setup.',
-            openedAt: new Date('2026-12-20T00:00:00Z'),
-            closedAt: new Date('2026-12-21T10:00:00Z'),
-            status: TicketStatus.RESOLVED,
-            priority: Priority.HIGH,
-            cancelReason: null,
-            reopenReason: null,
-            resolutionSummary: 'Email setup successfully.',
-        },
-    });
-
-    await prisma.review.create({
-        data: {
-            ticketId: ticket.id,
-            rating: 4.5,
-            comment: 'Quick setup.',
-            createdAt: new Date('2026-12-21T11:00:00Z'),
-        },
-    });
-
-    await prisma.statusLog.create({
-        data: {
-            ticketId: ticket.id,
-            status: TicketStatus.RESOLVED,
-            description: 'Technician marked the ticket as resolved after testing.',
-            timestamp: new Date('2026-12-21T12:00:00Z'),
-        },
-    });
-
-    await prisma.workLog.create({
-        data: {
-            ticketId: ticket.id,
-            authorId: serviceOwner.id,
-            internalNotes: 'Email setup needed.',
-            timeSpentMin: 90,
-            materialsUsed: 'My time',
-        },
-    });
-
-    // 9. SavedReport (Depends on User)
-    await prisma.savedReport.create({
-        data: {
-            authorId: serviceOwner.id,
-            name: 'Monthly Resolution Times',
-            metric: 'AVG_RESOLUTION_TIME',
-            timeRange: { start: '2026-12-01', end: '2026-12-31' },
-            filters: { priority: ['HIGH', 'URGENT'] },
-            isShared: true,
-        },
-    });
-
-    console.log('Seed completed successfully.');
+  console.log('Seed completed successfully.');
 }
 
-
-main()
-    .then(async () => {
-        await prisma.$disconnect();
-    })
-    .catch(async (e) => {
-        console.error(e);
-        await prisma.$disconnect();
-        process.exit(1);
-    });
+try {
+  await main();
+} catch (error) {
+  // Prisma-Fehler können vertrauliche Eingabewerte enthalten.
+  console.error(error instanceof SeedError ? error.message : 'Seed failed. Check the connection, migrations and seed data.');
+  process.exitCode = 1;
+} finally {
+  await prisma.$disconnect();
+}
