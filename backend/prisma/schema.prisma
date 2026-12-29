@@ -96,6 +96,7 @@ model Ticket {
 
   title       String
   description String
+  area        String?
   openedAt    DateTime?
   closedAt    DateTime?
   status      TicketStatus @default(NEW)
