@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "ticketTitle": "VPN connection drops frequently on campus Wi-Fi",
     "category": "IT support",
     "serviceName": "ZID",
     "serviceOwnerName": "ZID Arbeiter",
@@ -9,6 +10,7 @@
   },
   {
     "id": 2,
+    "ticketTitle": "Cannot reset university email password",
     "category": "IT support",
     "serviceName": "ZID",
     "serviceOwnerName": "ZID Arbeiter",
@@ -17,6 +19,7 @@
   },
   {
     "id": 3,
+    "ticketTitle": "Request software license for MATLAB",
     "category": "IT support",
     "serviceName": "ZID",
     "serviceOwnerName": "ZID Arbeiter",
@@ -25,6 +28,7 @@
   },
   {
     "id": 4,
+    "ticketTitle": "Printer in room E.2.10 out of toner",
     "category": "IT support",
     "serviceName": "ZID",
     "serviceOwnerName": "ZID Arbeiter",
@@ -33,6 +37,7 @@
   },
   {
     "id": 5,
+    "ticketTitle": "Eduroam configuration failing on Linux Mint",
     "category": "IT support",
     "serviceName": "ZID",
     "serviceOwnerName": "ZID Arbeiter",
