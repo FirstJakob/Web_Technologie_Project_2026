@@ -1,5 +1,5 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { afterRenderEffect, Component, ElementRef, inject, input, output, untracked } from '@angular/core';
+import { afterRenderEffect, Component, DestroyRef, ElementRef, inject, input, output } from '@angular/core';
 import { Ticket } from '../../models/ticket.model';
 
 @Component({
@@ -14,17 +14,27 @@ export class TicketInbox {
   readonly ticketSelected = output<Ticket>();
 
   constructor() {
-    const inbox = inject<ElementRef<HTMLElement>>(ElementRef);
+    const list = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const showSelection = () => {
+      if (list.scrollHeight <= list.clientHeight) return;
+      const selected = list.querySelector('button[aria-pressed="true"]');
+      if (!selected) return;
+
+      // Nur die Liste verschieben, damit der Fokus im Suchfeld sichtbar bleibt.
+      const row = selected.getBoundingClientRect();
+      const bounds = list.getBoundingClientRect();
+      if (row.top < bounds.top) list.scrollTop += row.top - bounds.top;
+      else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+    };
+
     afterRenderEffect(() => {
-      // Nur bei einer neuen Trefferliste zurückscrollen, nicht bei der Ticketauswahl.
-      const tickets = this.tickets();
-      const selectedId = untracked(this.selectedTicket)?.id;
-      const list = inbox.nativeElement;
-      list.scrollTop = 0;
-      if (selectedId && selectedId !== tickets[0]?.id) {
-        const selected = list.querySelector('button[aria-pressed="true"]');
-        selected?.scrollIntoView({ block: 'nearest' });
-      }
+      if (this.tickets().length) list.scrollTop = 0;
+      showSelection();
     });
+
+    // Beim Öffnen der Filter verkleinert sich die Liste auch ohne neue Treffer.
+    const observer = new ResizeObserver(showSelection);
+    observer.observe(list);
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
   }
 }
