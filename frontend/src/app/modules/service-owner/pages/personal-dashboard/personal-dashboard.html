@@ -41,13 +41,15 @@
     <a class="ticket" routerLink="../inbox" [queryParams]="{ ticketId: ticket.id }">
       <span class="ticket-id">#{{ ticket.id }}</span>
       <strong>{{ ticket.title }}</strong>
-      <time [attr.datetime]="entry.lastActivity | date:'yyyy-MM-dd'">{{ entry.lastActivity | date }}</time>
+      @if (entry.lastActivity) {
+        <time [attr.datetime]="entry.lastActivity">{{ entry.lastActivity | date }}</time>
+      }
       <span class="badges">
         <span class="priority" [attr.data-priority]="ticket.priority">{{ ticket.priority | titlecase }}</span>
         <span class="status">{{ ticket.status.replaceAll('_', ' ') | titlecase }}</span>
       </span>
     </a>
   } @empty {
-    <p>No tickets assigned to you yet.</p>
+    <app-empty-state message="No tickets assigned to you yet." />
   }
 </section>

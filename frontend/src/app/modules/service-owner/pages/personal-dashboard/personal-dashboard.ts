@@ -1,6 +1,6 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { EmptyState } from '../../../../commons/components/empty-state/empty-state';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -16,12 +16,12 @@ const statistics = [
 
 @Component({
   selector: 'app-personal-dashboard',
-  imports: [DatePipe, MatButtonModule, MatIcon, RouterLink, TitleCasePipe],
+  imports: [DatePipe, MatButtonModule, MatIcon, RouterLink, TitleCasePipe, EmptyState],
   templateUrl: './personal-dashboard.html',
   styleUrl: './personal-dashboard.scss',
 })
 export class PersonalDashboard {
-  private readonly tickets = toSignal(inject(ServiceOwnerService).getTickets(), { initialValue: [] });
+  private readonly tickets = inject(ServiceOwnerService).tickets;
 
   protected readonly cards = computed(() => {
     const tickets = this.tickets();
@@ -47,9 +47,9 @@ export class PersonalDashboard {
     this.tickets()
       .map(ticket => ({
         ticket,
-        lastActivity: Math.max(Date.parse(ticket.assignedAt), Date.parse(ticket.updatedAt ?? ticket.assignedAt)),
+        lastActivity: ticket.updatedAt ?? ticket.assignedAt ?? ticket.openedAt,
       }))
-      .sort((a, b) => b.lastActivity - a.lastActivity)
+      .sort((a, b) => (b.lastActivity ?? '').localeCompare(a.lastActivity ?? '') || b.ticket.id - a.ticket.id)
       .slice(0, 5)
   );
 }

@@ -33,6 +33,7 @@ export function filterTickets(tickets: readonly Ticket[], filters: TicketFilters
       const difference = priorities.indexOf(a.priority) - priorities.indexOf(b.priority);
       if (difference) return difference;
     }
+    if (!a.openedAt || !b.openedAt) return Number(!!b.openedAt) - Number(!!a.openedAt);
     const newestFirst = b.openedAt.localeCompare(a.openedAt);
     return filters.sort === 'oldest' ? -newestFirst : newestFirst;
   });

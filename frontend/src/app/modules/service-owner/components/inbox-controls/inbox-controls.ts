@@ -20,7 +20,7 @@ export class InboxControls {
   protected readonly fields = computed(() => {
     const tickets = this.tickets();
     const values = (key: 'status' | 'serviceName' | 'area') =>
-      [...new Set(tickets.map(ticket => ticket[key]))].sort();
+      [...new Set(tickets.map(ticket => ticket[key]).filter(value => value !== null))].sort();
 
     return [
       { key: 'status', label: 'Status', options: values('status') },

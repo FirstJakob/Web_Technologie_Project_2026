@@ -2,4 +2,11 @@
   <a routerLink="dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Personal Dashboard</a>
   <a routerLink="inbox" routerLinkActive="active" ariaCurrentWhenActive="page">Ticket Inbox</a>
 </nav>
-<router-outlet />
+@let result = list.state();
+@switch (result.status) {
+  @case ('loading') { <app-loading-state label="Loading your tickets…" /> }
+  @case ('error') {
+    <app-error-state [message]="result.message" retryLabel="Try again" (retry)="list.retry()" />
+  }
+  @default { <router-outlet /> }
+}
