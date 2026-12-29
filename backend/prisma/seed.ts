@@ -26,7 +26,7 @@ async function main() {
         data: {
             tenantId: tenant.id,
             name: 'ZID Arbeiter',
-            email: 'zidArbeiter1@aau.at',
+            email: 'zidarbeiter1@aau.at',
             passwordHash: await hashPassword(password),
             role: Role.SERVICE_OWNER,
         },
