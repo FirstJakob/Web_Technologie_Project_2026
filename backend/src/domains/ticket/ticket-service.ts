@@ -6,6 +6,8 @@ import type { TicketChanged } from './ticket-repository.ts';
 import { findTransition, isTicketStatus, transitions } from './ticket-status.ts';
 import type { RequiredInput, TicketStatus } from './ticket-status.ts';
 import type { TicketRecord } from './ticket-repository.ts';
+import { Priority } from '../../generated/prisma_client/enums.ts';
+import { readBody, readId, readRequiredText } from '../commons/input.ts';
 
 interface TransitionInput {
     toStatus: TicketStatus;
@@ -29,7 +31,7 @@ function readTransitionInput(body: unknown): TransitionInput {
         throw new HttpError(400, 'Enter the new status.');
     }
     if(!isTicketStatus(body.toStatus)) {
-        throw new HttpError(400, 'Enter a valid status.');
+        throw new HttpError(409, 'Enter a valid status.');
     }
 
     const input: TransitionInput = { toStatus: body.toStatus };
@@ -83,7 +85,71 @@ function allowedActionsFor(user: AuthUser, ticket: TicketRecord): AllowedAction[
 }
 
 function toResponse(user: AuthUser, ticket: TicketRecord) {
-    return {...ticket, allowedActions: allowedActionsFor(user,ticket)};
+    return {
+        ...ticket,
+        allowedActions: allowedActionsFor(user, ticket),
+        canReview: user.role === 'CLIENT' && ticket.clientId === user.id
+            && ticket.status === 'RESOLVED' && ticket.review === null,
+    };
+}
+
+function requireClient(user: AuthUser) {
+    if (user.role !== 'CLIENT') {
+        throw new HttpError(403, 'Denied access.');
+    }
+}
+
+export async function listClientTickets(user: AuthUser) {
+    requireClient(user);
+    const tickets = await ticketRepository.findForClient(user.tenantId, user.id);
+    return tickets.map(ticket => ({
+        id: ticket.id,
+        title: ticket.title,
+        service: ticket.service,
+        priority: ticket.priority,
+        status: ticket.status,
+        openedAt: ticket.openedAt,
+        updatedAt: ticket.updatedAt,
+    }));
+}
+
+export async function createTicket(user: AuthUser, body: unknown) {
+    requireClient(user);
+    const input = readBody(body);
+    const priority = Object.values(Priority).find(value => value === input.priority);
+    if (!priority) {
+        throw new HttpError(400, 'Enter a valid urgency.');
+    }
+
+    const ticket = await ticketRepository.createForClient(user.tenantId, user.id, {
+        serviceId: readId(input.serviceId, 'service'),
+        title: readRequiredText(input.title, 'title', 200),
+        description: readRequiredText(input.description, 'description', 2000),
+        priority,
+    });
+    return toResponse(user, ticket);
+}
+
+export async function submitReview(user: AuthUser, ticketId: number, body: unknown) {
+    requireClient(user);
+    const input = readBody(body);
+    if (typeof input.rating !== 'number' || !Number.isFinite(input.rating) || input.rating < 1 || input.rating > 5) {
+        throw new HttpError(400, 'Rating must be a number between 1 and 5.');
+    }
+    const comment = readRequiredText(input.comment, 'review', 2000);
+    const ticket = await getTicket(user, ticketId);
+    if (!ticket.canReview) {
+        throw new HttpError(409, 'Only resolved tickets without a review can be reviewed.');
+    }
+
+    const saved = await ticketRepository.saveReview(user.tenantId, user.id, ticketId, {
+        rating: input.rating,
+        comment,
+    });
+    if (!saved) {
+        throw new HttpError(409, 'The ticket changed or already has a review. Reload and try again.');
+    }
+    return toResponse(user, saved);
 }
 
 function mayView(user: AuthUser, ticket: TicketRecord) {

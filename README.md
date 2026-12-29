@@ -168,3 +168,5 @@ npm start
   request handling shared across routes in `middleware/`. Add business
   services and data access to the relevant `domains/` directory when needed.
   Keep HTTP setup in `app.ts` and server startup in `server.ts`.
+
+See [Client API](docs/client-api.md) for service browsing, client tickets and reviews.
