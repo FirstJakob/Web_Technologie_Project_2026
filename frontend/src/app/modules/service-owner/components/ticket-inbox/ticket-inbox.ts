@@ -11,7 +11,6 @@ import { Ticket } from '../../models/ticket.model';
 export class TicketInbox {
   readonly tickets = input.required<readonly Ticket[]>();
   readonly selectedTicket = input.required<Ticket | undefined>();
-  readonly requestedId = input<number>();
   readonly ticketSelected = output<Ticket>();
 
   constructor() {
@@ -19,10 +18,10 @@ export class TicketInbox {
     afterRenderEffect(() => {
       // Nur bei einer neuen Trefferliste zurückscrollen, nicht bei der Ticketauswahl.
       const tickets = this.tickets();
-      const requestedId = this.requestedId();
+      const selectedId = untracked(this.selectedTicket)?.id;
       const list = inbox.nativeElement;
       list.scrollTop = 0;
-      if (requestedId && requestedId !== tickets[0]?.id && requestedId === untracked(this.selectedTicket)?.id) {
+      if (selectedId && selectedId !== tickets[0]?.id) {
         const selected = list.querySelector('button[aria-pressed="true"]');
         selected?.scrollIntoView({ block: 'nearest' });
       }

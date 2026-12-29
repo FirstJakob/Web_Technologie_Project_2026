@@ -6,25 +6,40 @@
   <h2>{{ ticket().title }}</h2>
   <div class="metadata">
     <span class="priority" [attr.data-priority]="ticket().priority">{{ ticket().priority | titlecase }}</span>
-    <span>{{ ticket().area }}</span>
-    <time [attr.datetime]="ticket().openedAt">{{ ticket().openedAt | date }}</time>
+    @if (ticket().area) { <span>{{ ticket().area }}</span> }
+    @if (ticket().openedAt; as openedAt) {
+      <time [attr.datetime]="openedAt">Opened {{ openedAt | date }}</time>
+    }
+    @if (ticket().assignedAt; as assignedAt) {
+      <time [attr.datetime]="assignedAt">Assigned {{ assignedAt | date }}</time>
+    }
   </div>
 </header>
 <p>{{ ticket().description }}</p>
 
 <section>
-  <h3>Work Logs</h3>
   <div class="work-logs">
+    <h3>Work Logs</h3>
     <button type="button" matButton="filled" disabled>
       <mat-icon>add</mat-icon>
       New Log
     </button>
-    <span>No work logs yet.</span>
   </div>
-</section>
-
-<section>
-  <h3><label for="internal-notes">Internal Notes</label></h3>
-  <textarea id="internal-notes" rows="3" readonly
-            [value]="ticket().internalNotes ?? ''" placeholder="No internal notes."></textarea>
+  @for (log of ticket().workLogs; track log.id) {
+    <article>
+      <time [attr.datetime]="log.createdAt">{{ log.createdAt | date:'MMM d, y – HH:mm' }}</time>
+      <p><strong>Author</strong> {{ log.authorName }}</p>
+      @if (log.timeSpentMin !== null) {
+        <p><strong>Time spent</strong> {{ log.timeSpentMin }} {{ log.timeSpentMin === 1 ? 'minute' : 'minutes' }}</p>
+      }
+      @if (log.materialsUsed?.trim()) {
+        <p><strong>Materials</strong> {{ log.materialsUsed }}</p>
+      }
+      @if (log.internalNotes?.trim()) {
+        <p><strong>Internal notes</strong> {{ log.internalNotes }}</p>
+      }
+    </article>
+  } @empty {
+    <app-empty-state message="No work logs yet." />
+  }
 </section>

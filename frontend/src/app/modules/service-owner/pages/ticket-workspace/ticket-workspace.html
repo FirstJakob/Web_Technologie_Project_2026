@@ -1,14 +1,21 @@
 <div class="inbox">
   <app-inbox-controls [(filters)]="filters" [tickets]="tickets()" [resultCount]="visibleTickets().length" />
   <app-ticket-inbox [tickets]="visibleTickets()" [selectedTicket]="selectedTicket()"
-                    [requestedId]="requestedId()"
                     (ticketSelected)="selectedTicket.set($event)" />
 </div>
-@if (selectedTicket(); as ticket) {
-  <app-ticket-details [ticket]="ticket" />
+@if (selectedTicket()) {
+  @let result = details.state();
+  @switch (result.status) {
+    @case ('loading') { <app-loading-state label="Loading ticket details…" /> }
+    @case ('error') {
+      <app-error-state [message]="result.message" retryLabel="Try again" (retry)="details.retry()" />
+    }
+    @case ('data') { <app-ticket-details [ticket]="result.data" /> }
+  }
+} @else if (requestedId() !== undefined && (visibleTickets().length || !tickets().length)) {
+  <app-error-state message="Ticket not found or no longer assigned to you." />
+} @else if (!tickets().length) {
+  <app-empty-state message="No tickets assigned to you yet." />
 } @else {
-  <div class="empty">
-    <h2>{{ tickets().length ? 'No matching tickets' : 'No tickets available' }}</h2>
-    <p>{{ tickets().length ? 'Try another search or reset your filters.' : 'Ticket details will appear here.' }}</p>
-  </div>
+  <app-empty-state message="No matching tickets. Try another search or reset your filters." />
 }

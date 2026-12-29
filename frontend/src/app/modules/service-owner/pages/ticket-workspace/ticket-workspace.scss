@@ -35,17 +35,14 @@ app-ticket-inbox {
   }
 }
 
-app-ticket-details, .empty {
+app-ticket-details {
   margin: var(--space-5);
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.empty {
+app-loading-state, app-error-state, app-empty-state {
   align-self: center;
-  text-align: center;
-
-  h2 {
-    margin: 0;
-  }
 }
 
 @media (max-width: 960px) {
