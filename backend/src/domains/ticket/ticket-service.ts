@@ -193,8 +193,34 @@ export async function transitionTicket(user: AuthUser, ticketId: number, body: u
 
 export async function getManagerDashboard(user: AuthUser) {
   const tickets = await ticketRepository.findAll(user.tenantId);
+
+  const serviceUsage = new Map<string, number>();
+  for (const ticket of tickets) {
+    if (ticket.status !== "CLOSED") {
+      const currentCount = serviceUsage.get(ticket.serviceName) ?? 0;
+      serviceUsage.set(ticket.serviceName, currentCount + 1);
+    }
+  }
+
   return {
-    stats: { total: tickets.length },
+    stats: {
+      total: tickets.length,
+      open: tickets.filter((ticket) => ticket.status !== "CLOSED").length,
+      closed: tickets.filter((ticket) => ticket.status === "CLOSED").length,
+      ticketsByStatus: {
+        NEW: tickets.filter((t) => t.status === "NEW").length,
+        ASSIGNED: tickets.filter((t) => t.status === "ASSIGNED").length,
+        IN_PROGRESS: tickets.filter((t) => t.status === "IN_PROGRESS").length,
+        ON_HOLD: tickets.filter((t) => t.status === "ON_HOLD").length,
+        RESOLVED: tickets.filter((t) => t.status === "RESOLVED").length,
+        CLOSED: tickets.filter((t) => t.status === "CLOSED").length,
+      },
+      // arrow function to convert the Map to an array of objects
+      serviceByUsage: Array.from(serviceUsage, ([serviceName, count]) => ({
+        serviceName,
+        count,
+      })),
+    },
     tickets: tickets.map((ticket) => ({
       id: ticket.id,
       ticketTitle: ticket.title,

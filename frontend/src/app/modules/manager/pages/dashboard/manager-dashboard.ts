@@ -10,7 +10,16 @@ import {
 } from "../../components/ticket-triage/ticket-triage";
 
 interface DashboardResponse {
-  stats: { total: number };
+  stats: {
+    total: number;
+    open: number;
+    closed: number;
+    ticketsByStatus: Record<
+      "NEW" | "ASSIGNED" | "IN_PROGRESS" | "ON_HOLD" | "RESOLVED" | "CLOSED",
+      number
+    >;
+    serviceByUsage: { serviceName: string; count: number }[];
+  };
   tickets: Ticket[];
 }
 
