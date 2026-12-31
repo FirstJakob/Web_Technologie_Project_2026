@@ -203,6 +203,7 @@ export async function getManagerDashboard(user: AuthUser) {
       serviceOwnerName: ticket.serviceOwnerName,
       priority: ticket.priority,
       ticketStatus: ticket.status,
+      lastUpdatedAt: ticket.lastUpdatedAt,
     })),
   };
 }
