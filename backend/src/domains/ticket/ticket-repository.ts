@@ -26,10 +26,21 @@ export interface StatusEntryLog {
     description: string | null;
 }
 
+export interface TicketSummary {
+  id: number;
+  title: string;
+  category: string;
+  serviceName: string;
+  serviceOwnerName: string | null;
+  priority: TicketPriority;
+  status: TicketStatus;
+}
+
 export interface TicketRepository {
     findById(tenantId: number, ticketId: number): Promise<TicketRecord | undefined>;
     saveTransition(ticketId: number, change: TicketChanged, log: StatusEntryLog):
     Promise<TicketRecord | undefined>;
+  findAll(tenantId: number): Promise<TicketSummary[]>;
 }
 
 export const ticketRepository: TicketRepository = prismaTicketRepository;

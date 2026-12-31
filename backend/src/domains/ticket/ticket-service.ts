@@ -190,3 +190,19 @@ export async function transitionTicket(user: AuthUser, ticketId: number, body: u
     return toResponse(user,saved);
 
 }
+
+export async function getManagerDashboard(user: AuthUser) {
+  const tickets = await ticketRepository.findAll(user.tenantId);
+  return {
+    stats: { total: tickets.length },
+    tickets: tickets.map((ticket) => ({
+      id: ticket.id,
+      ticketTitle: ticket.title,
+      category: ticket.category,
+      serviceName: ticket.serviceName,
+      serviceOwnerName: ticket.serviceOwnerName,
+      priority: ticket.priority,
+      ticketStatus: ticket.status,
+    })),
+  };
+}

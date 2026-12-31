@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireRole } from "../middleware/authentication.ts";
-import tempTickets from "../../../frontend/src/app/modules/manager/tempTickets.json" with { type: "json" };
+import { HttpError } from "../middleware/http-error.ts";
+import { getManagerDashboard } from "../domains/ticket/ticket-service.ts";
 
 export const managerRouter = Router({ mergeParams: true });
 // mounted in index.ts so it becomes /api/manager/dashboard
@@ -8,10 +9,10 @@ managerRouter.get(
   "/dashboard",
   requireRole("MANAGER"),
   async (request, response) => {
-    // TODO: Replace when ticket repository branch is in dev.
-    response.json({
-      stats: { total: tempTickets.length },
-      tickets: tempTickets,
-    });
+    const user = request.auth;
+    if (!user) {
+      throw new HttpError(401, "Authentication required.");
+    }
+    response.json(await getManagerDashboard(user));
   },
 );

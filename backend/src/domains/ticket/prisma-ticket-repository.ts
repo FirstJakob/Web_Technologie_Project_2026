@@ -2,6 +2,8 @@ import { prisma } from '../../config/database.ts';
 import type { StatusEntryLog, TicketChanged, TicketRecord, TicketRepository } from "./ticket-repository.ts";
 
 const withTenant = { client: { select: { tenantId: true }}} as const;
+import type { TicketPriority } from "./ticket-priority.ts";
+import type { TicketStatus } from "./ticket-status.ts";
 
 function toRecord(ticket: {
     id: number;
@@ -17,6 +19,25 @@ function toRecord(ticket: {
         assigneeId: ticket.assigneeId,
         status: ticket.status,
     };
+}
+
+function toSummary(ticket: {
+  id: number;
+  title: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  service: { name: string; category: { name: string } };
+  assignee: { name: string } | null;
+}): TicketSummary {
+  return {
+    id: ticket.id,
+    title: ticket.title,
+    category: ticket.service.category.name,
+    serviceName: ticket.service.name,
+    serviceOwnerName: ticket.assignee?.name ?? null,
+    priority: ticket.priority,
+    status: ticket.status,
+  };
 }
 
 export const prismaTicketRepository: TicketRepository = {
@@ -65,4 +86,16 @@ export const prismaTicketRepository: TicketRepository = {
         });
     },
 
+  async findAll(tenantId: number) {
+    const tickets = await prisma.ticket.findMany({
+      where: { client: { tenantId } },
+      include: {
+        // JOIN on service (and category) and assignee to get their names and category
+        service: { include: { category: true } }, // all columns
+        assignee: { select: { name: true } }, // select only name column
+      },
+      orderBy: { id: "asc" },
+    });
+    return tickets.map(toSummary);
+  },
 };

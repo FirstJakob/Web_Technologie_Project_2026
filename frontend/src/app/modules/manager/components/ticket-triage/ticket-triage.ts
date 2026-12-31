@@ -5,7 +5,7 @@ export interface Ticket {
   ticketTitle: string;
   category: string;
   serviceName: string;
-  serviceOwnerName: string;
+  serviceOwnerName: string | null;
   priority: string;
   ticketStatus: string;
 }
