@@ -1,0 +1,135 @@
+:host {
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-4) var(--space-4) 0;
+  gap: var(--space-3);
+}
+
+.heading, .search, .toolbar, button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+h1 {
+  font-size: 1.375rem;
+  color: var(--color-text);
+}
+
+.search {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding-left: var(--space-2);
+  color: var(--color-text-secondary);
+  min-width: 0;
+
+  &:focus-within {
+    outline: 2px solid var(--color-info);
+    outline-offset: 1px;
+  }
+}
+
+input {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+button {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  color: var(--color-primary-dark);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover, &[aria-expanded='true'] {
+    background: var(--color-surface);
+  }
+}
+
+.toolbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.toolbar, #ticket-filters {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-primary-dark);
+}
+
+select {
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+#ticket-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-2);
+
+  @container (width < 290px) {
+    grid-template-columns: 1fr;
+  }
+
+  label {
+    min-width: 0;
+  }
+
+  select {
+    display: block;
+    width: 100%;
+    padding-inline: var(--space-1);
+    margin-top: var(--space-1);
+    font-weight: 400;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+@media (max-width: 960px) {
+  :host {
+    padding: var(--space-3) var(--space-3) 0;
+  }
+
+  h1 {
+    font-size: 1.125rem;
+  }
+}

@@ -126,6 +126,7 @@ model StatusLog {
   ticket      Ticket       @relation(fields: [ticketId], references: [id])
   authorId    Int?
   author      User?        @relation(fields: [authorId], references: [id])
+  fromStatus  TicketStatus?
   status      TicketStatus
   description String?
   timestamp   DateTime     @default(now())

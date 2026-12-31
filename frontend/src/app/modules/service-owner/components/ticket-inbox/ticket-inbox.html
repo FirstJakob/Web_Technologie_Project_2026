@@ -1,0 +1,17 @@
+@for (ticket of tickets(); track ticket.id) {
+  <button type="button" [attr.aria-pressed]="ticket.id === selectedTicket()?.id"
+          (click)="ticketSelected.emit(ticket)">
+    <span class="row">
+      <span class="ticket-id">#{{ ticket.id }}</span>
+      <span class="status">{{ ticket.status.replaceAll('_', ' ') | titlecase }}</span>
+    </span>
+    <strong>{{ ticket.title }}</strong>
+    <span>{{ ticket.serviceName }} · {{ ticket.area }}</span>
+    <span class="row">
+      <span class="priority" [attr.data-priority]="ticket.priority">{{ ticket.priority | titlecase }}</span>
+      <time [attr.datetime]="ticket.openedAt">{{ ticket.openedAt | date }}</time>
+    </span>
+  </button>
+} @empty {
+  <p>No tickets to display.</p>
+}
