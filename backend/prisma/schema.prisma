@@ -96,7 +96,7 @@ model Ticket {
 
   title       String
   description String
-  openedAt    DateTime?
+  openedAt    DateTime     @default(now())
   closedAt    DateTime?
   status      TicketStatus @default(NEW)
   priority    Priority     @default(LOW)

@@ -1,9 +1,15 @@
-import { prisma } from '../../config/database.ts';
-import type { StatusEntryLog, TicketChanged, TicketRecord, TicketRepository } from "./ticket-repository.ts";
-
-const withTenant = { client: { select: { tenantId: true }}} as const;
+import { prisma } from "../../config/database.ts";
+import type {
+  StatusEntryLog,
+  TicketChanged,
+  TicketRecord,
+  TicketRepository,
+  TicketSummary,
+} from "./ticket-repository.ts";
 import type { TicketPriority } from "./ticket-priority.ts";
 import type { TicketStatus } from "./ticket-status.ts";
+
+const withTenant = { client: { select: { tenantId: true } } } as const;
 
 function toRecord(ticket: {
     id: number;
@@ -28,6 +34,8 @@ function toSummary(ticket: {
   status: TicketStatus;
   service: { name: string; category: { name: string } };
   assignee: { name: string } | null;
+  statusLogs: { timestamp: Date }[];
+  openedAt: Date;
 }): TicketSummary {
   return {
     id: ticket.id,
@@ -37,6 +45,7 @@ function toSummary(ticket: {
     serviceOwnerName: ticket.assignee?.name ?? null,
     priority: ticket.priority,
     status: ticket.status,
+    lastUpdatedAt: ticket.statusLogs[0]?.timestamp ?? ticket.openedAt,
   };
 }
 
@@ -93,9 +102,16 @@ export const prismaTicketRepository: TicketRepository = {
         // JOIN on service (and category) and assignee to get their names and category
         service: { include: { category: true } }, // all columns
         assignee: { select: { name: true } }, // select only name column
+        statusLogs: {
+          select: { timestamp: true },
+          orderBy: { timestamp: "desc" },
+          take: 1,
+        },
       },
       orderBy: { id: "asc" },
     });
-    return tickets.map(toSummary);
+    return tickets
+      .map(toSummary)
+      .sort((a, b) => b.lastUpdatedAt.getTime() - a.lastUpdatedAt.getTime());
   },
 };

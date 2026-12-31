@@ -1,5 +1,6 @@
 import type { TicketStatus } from './ticket-status.ts';
 import { prismaTicketRepository } from './prisma-ticket-repository.ts';
+import type { TicketPriority } from "./ticket-priority.ts";
 
 export interface TicketRecord {
     id: number;
@@ -34,6 +35,7 @@ export interface TicketSummary {
   serviceOwnerName: string | null;
   priority: TicketPriority;
   status: TicketStatus;
+  lastUpdatedAt: Date;
 }
 
 export interface TicketRepository {
