@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { healthRouter } from './health.routes.ts';
 import { authenticationRouter } from './authentication.routes.ts';
 import { roleSessionRouter } from './role-session.routes.ts';
-import { authenticate, requireTenant } from '../middleware/authentication.ts';
+import { authenticate, requireRole, requireTenant } from '../middleware/authentication.ts';
+import { reportRouter } from './report.routes.ts';
 import { ticketRouter } from './ticket.routes.ts';
 import { prisma } from '../config/database.ts';
 
@@ -12,7 +13,7 @@ apiRouter.use('/health', healthRouter);
 apiRouter.use('/auth', authenticationRouter);
 apiRouter.use('/tenants/:tenantId', authenticate, requireTenant, roleSessionRouter);
 apiRouter.use('/tenants/:tenantId/tickets', authenticate, requireTenant, ticketRouter);
-
+apiRouter.use('/tenants/:tenantId/reports', authenticate, requireTenant, requireRole('ACCOUNTANT'), reportRouter);
 apiRouter.get("/test-db", async (_req, res) => {
     const userCount = await prisma.user.count();
     res.json({
